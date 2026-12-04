@@ -16,6 +16,7 @@ import "../../reacti18"
 export default function MobMenu() {
     const [session, setSession] = useState<Session | null>(null)
     const [user, setUser] = useState<ProfileType | null>(null)
+    const [isDoctor, setIsDoctor] = useState<boolean>(false)
     const { setOpenOverlay } = useOpenOverlayContext()
     const { t } = useTranslation()
     
@@ -32,6 +33,7 @@ export default function MobMenu() {
         
         if (authError || !userId) {
             setUser(null)
+            setIsDoctor(false)
             return
         }
         
@@ -43,8 +45,11 @@ export default function MobMenu() {
 
         if (!error && data) {
             setUser(data)
+            // التحقق هل هو دكتور فعلاً
+            setIsDoctor(data.doctorType === "dentist")
         } else {
             setUser(null)
+            setIsDoctor(false)
         }
     }
 
@@ -60,15 +65,16 @@ export default function MobMenu() {
                 fetchUserData()
             } else {
                 setUser(null)
+                setIsDoctor(false)
             }
         })
         return () => subscription.unsubscribe()
     }, [])
 
-    // Dashboard Link based on authentication
-    const dashboardLink = session?.user && user?.id 
+    // رابط داشبورد الدكتور خاص بالدكاترة المسجلين فقط
+    const doctorDashboardLink = session?.user && user?.id && isDoctor
         ? `/doctor_dashboard/${user.id}`
-        : `/login`;
+        : null;
 
     return (
         <>
@@ -87,21 +93,27 @@ export default function MobMenu() {
                     <span>{t("navbar.community")}</span>
                 </Link>
 
-                {/* 3. Center Plus Button (Direct Dashboard/Login Access) */}
-                <Link href={dashboardLink} className={`${session ? "flex" : "hidden"} flex-col items-center justify-center p-2.5 bg-blue-600 text-white rounded-full shadow-lg -mt-5 border-4 border-[#06142a] hover:bg-blue-700 transition`}>
-                    <PlusLg size={22} />
-                </Link>
+                {/* 3. Center Plus Button (يظهر حصرياً للدكاترة فقط، ويختفي للزوار أو المستخدمين العاديين) */}
+                {isDoctor && doctorDashboardLink && (
+                    <Link 
+                        href={doctorDashboardLink} 
+                        className={`flex flex-col items-center justify-center p-2.5 bg-blue-600 text-white rounded-full shadow-lg -mt-5 border-4 border-[#06142a] hover:bg-blue-700 transition`}
+                    >
+                        <PlusLg size={22} />
+                    </Link>
+                )}
 
                 {/* 4. Profile / Person Icon */}
                 {session?.user && user?.id ? (
-                    <Link href={dashboardLink} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
+                    <Link href={isDoctor ? `/doctors/${user.id}` : `/visitors/${user.id}`} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
                         <Image
                             src={user?.doctorImage ? user.doctorImage : subImg}
                             alt='img'
                             width={22}
                             height={22}
-                            className='w-12 h-12 object-cover border border-blue-600 rounded-full cursor-pointer'
+                            className='w-5 h-5 object-cover border border-blue-600 rounded-full cursor-pointer'
                         />
+                        <span>{t("navbar.profile") || "الملف"}</span>
                     </Link>
                 ) : (
                     <Link href={"/login"} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
