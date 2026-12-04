@@ -11,7 +11,7 @@ export  interface postType {
     type?: string,
     likes?: number,
     user_id?: string, 
-    post_likers : string[] ,
+    post_likers: string[],
 }
 
 export interface CommentType{
@@ -135,3 +135,32 @@ export interface feedBack {
     feedback_doctor?: string,
     feedback_rate?:number
 }
+
+
+// clinic
+
+export interface ClinicType {
+    id?: string;
+    clinic_name: string;
+    clinic_image: string;
+    clinic_address: string;
+    clinic_phone: string;
+    clinic_doctors: string[];
+    clinic_owner: string;
+}
+
+export interface ClinicPostType {
+    id: string,
+    name: string,
+    description: string,
+    images: string[],
+    clinic_id: string,
+    post_doctor: string
+    post_likers: string[],
+    doctor_image: string,
+    doctor_name: string,
+    likes:number
+}
+
+// notofocation
+

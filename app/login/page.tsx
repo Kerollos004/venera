@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 export default function Login() {
     return (
-        <main className='w-full min-h-screen bg-fixed flex items-center justify-center px-3.5 md:px-10 md:pt-20 py-10'>
+        <main className='w-full min-h-screen bg-fixed flex items-center justify-center px-3.5 pt-20 md:px-10 md:pt-20 py-10'>
             <RegisterLayout/>
         </main>
     )

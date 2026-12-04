@@ -264,3 +264,60 @@ export const SelectedPostProvider = ({ children }: { children: ReactNode }) => {
         </SelectedPostContext.Provider>
     );
 };
+
+// open add clinic
+
+interface OpenAddClinic {
+    OpenAddClinic: boolean,
+    setOpenAddClinic: Dispatch <SetStateAction<boolean>>
+}
+
+
+const OpenAddClinicContext = createContext<OpenAddClinic | null>(null)
+
+export const useOpenAddClinicContext = () => {
+    const context = useContext(OpenAddClinicContext)
+
+    if (!context) {
+        throw new Error('useTheme must be used within a updatesProvider');
+    }
+    return context
+}
+
+export const OpenAddClinicProvider = ({ children }: { children: ReactNode }) => {
+    const [OpenAddClinic, setOpenAddClinic] = useState<boolean>(false);
+    return (
+        <OpenAddClinicContext.Provider value={{ OpenAddClinic, setOpenAddClinic }}>
+            {children}
+        </OpenAddClinicContext.Provider>
+    );
+};
+
+//open overlay
+
+
+interface OpenOverlay {
+    OpenOverlay: boolean,
+    setOpenOverlay: Dispatch <SetStateAction<boolean>>
+}
+
+
+const OpenOverlayContext = createContext<OpenOverlay | null>(null)
+
+export const useOpenOverlayContext = () => {
+    const context = useContext(OpenOverlayContext)
+
+    if (!context) {
+        throw new Error('useTheme must be used within a updatesProvider');
+    }
+    return context
+}
+
+export const OpenOverlayProvider = ({ children }: { children: ReactNode }) => {
+    const [OpenOverlay, setOpenOverlay] = useState<boolean>(false);
+    return (
+        <OpenOverlayContext.Provider value={{ OpenOverlay, setOpenOverlay }}>
+            {children}
+        </OpenOverlayContext.Provider>
+    );
+};

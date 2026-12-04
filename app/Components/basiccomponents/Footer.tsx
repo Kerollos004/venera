@@ -142,7 +142,7 @@ export default function Footer() {
             </article>
 
             <div className={`col-span-1 md:col-span-3 border-t mt-6 pt-8 text-center opacity-60 ${mode === "light" ? "border-gray-100" : "border-gray-800"}`}>
-                <p className="text-sm tracking-wide">
+                <p className="text-sm pb-10 tracking-wide">
                     © 2026<span className="font-bold text-blue-600">Venera</span>. Developed with passion by <a href="https://kerollos-melad-jqdb.vercel.app" className="font-semibold underline decoration-blue-600">kerollos melad</a>
                 </p>
             </div>

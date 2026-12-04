@@ -1,61 +1,33 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
-import React from 'react'
-import { useState , useEffect } from 'react'
-import { HouseFill , PeopleFill , PersonFill , CashCoin , MoonFill , BrightnessHighFill , Icon } from 'react-bootstrap-icons'
-import { useThemeContext } from '../assets/contexts'
+import React, { useState, useEffect } from 'react'
+import { HouseFill, PeopleFill, PersonFill, PlusLg, List } from 'react-bootstrap-icons'
+import { useOpenOverlayContext, useThemeContext } from '../assets/contexts'
 import Link from 'next/link'
 import { supabase } from '../assets/supabase-client'
 import { Session } from '@supabase/supabase-js'
 import { ProfileType } from '../assets/assets'
 import Image from 'next/image'
 import subImg from "../../../public/images/doc-removebg-preview.png"
+import MobMenuOverlay from './MobMenuOverlay'
+import { useTranslation } from 'react-i18next'
+import "../../reacti18"
 
 export default function MobMenu() {
     const [session, setSession] = useState<Session | null>(null)
-    const [user, setUser] = useState<ProfileType|null>(null)
-    const [ModeIcon, setModeIcon] = useState<Icon>(MoonFill)
-    const { mode, setMode } = useThemeContext()
-        const handleMode = () => {
-            if (mode === "light") {
-                setMode("dark")
-                setModeIcon(BrightnessHighFill)
-                localStorage.setItem("mode", "dark")
-                document.body.classList.add("dark-mode")
-                document.body.classList.remove("light-mode")
-            } else {
-                setMode("light")
-                setModeIcon(MoonFill)
-                localStorage.setItem("mode", 'light')
-                document.body.classList.add("light-mode")
-                document.body.classList.remove("dark-mode")
-            }
-        }
+    const [user, setUser] = useState<ProfileType | null>(null)
+    const { setOpenOverlay } = useOpenOverlayContext()
+    const { t } = useTranslation()
     
-        useEffect(() => {
-            const currentMode = localStorage.getItem("mode")
-            if (currentMode === "dark") {
-                setMode("dark")
-                setModeIcon(BrightnessHighFill)
-                document.body.classList.add("dark-mode")
-                document.body.classList.remove("light-mode")
-            }
-            else {
-                setMode("light")
-                setModeIcon(MoonFill)
-                document.body.classList.add("light-mode")
-                document.body.classList.remove("dark-mode")
-            }
-        }, [setMode])
-    
-        const getSession = async() => {
-            const {data} = await supabase.auth.getSession()
-            setSession(data?.session)
-        }
-        
-const fetchUserData = async () => {
-        const { data: authUser, error: authError } = await supabase.auth.getUser()
+    const { mode } = useThemeContext()
 
+    const getSession = async () => {
+        const { data } = await supabase.auth.getSession()
+        setSession(data?.session)
+    }
+
+    const fetchUserData = async () => {
+        const { data: authUser, error: authError } = await supabase.auth.getUser()
         const userId = authUser?.user?.id
         
         if (authError || !userId) {
@@ -63,37 +35,25 @@ const fetchUserData = async () => {
             return
         }
         
-    if (userId) {
-            const { data, error } = await supabase
+        const { data, error } = await supabase
             .from("users")
             .select("*")
             .eq("id", userId)
             .maybeSingle()
 
-        if (error) {
-            console.log("error in getting user data", error.message)
-            return
-        }
-
-        if (data) {
-            setUser(data) 
+        if (!error && data) {
+            setUser(data)
         } else {
-            setUser(null) // لو السجل مش موجود في جدول users
-        }
+            setUser(null)
         }
     }
-    
-        
-        useEffect(() => {
-            getSession()
-        }, [])
-        
-        useEffect(() => {
-            fetchUserData()
-        }, [])
-    
-        useEffect(() => {
 
+    useEffect(() => {
+        getSession()
+        fetchUserData()
+    }, [])
+
+    useEffect(() => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
             setSession(currentSession)
             if (currentSession?.user) {
@@ -102,57 +62,65 @@ const fetchUserData = async () => {
                 setUser(null)
             }
         })
-
-        return () => {
-            subscription.unsubscribe()
-        }
+        return () => subscription.unsubscribe()
     }, [])
+
+    // Dashboard Link based on authentication
+    const dashboardLink = session?.user && user?.id 
+        ? `/doctor_dashboard/${user.id}`
+        : `/login`;
+
     return (
-        <article className={` ${mode==="light"?"bg-gray-200 text-black":"text-white bg-[#06142a]"} fixed bottom-0 z-30 left-1/2 items-center w-full -translate-x-1/2  flex justify-between gap-2.5 p-3 md:hidden  rounded-t-4xl rounded-tr-4xl`}>
-            <Link href={"/"} className='flex items-center justify-center p-3 text-3xl'>
-                <HouseFill className='hover:text-blue-600'/>
-            </Link>
-            <Link href={"/feed"} className='flex items-center justify-center p-3 text-3xl'>
-                <PeopleFill className='hover:text-blue-600'/>
-            </Link>
-            <Link  href={"/pricing"} className='flex items-center justify-center p-3 text-3xl'>
-                <CashCoin className='hover:text-blue-600'/>
-            </Link>
-{
-    // لازم نتأكد إن الـ session موجودة وكمان الـ user و الـ id بتاعه مش undefined
-    session?.user && user?.id ? (
-        user?.doctorType === "dentist" ? (
-            <Link href={`/doctors/${user.id}`}>
-                <Image
-                    src={user?.doctorImage ? user.doctorImage : subImg}
-                    alt='img'
-                    width={100}
-                    loading='lazy'
-                    height={100}
-                    className='w-15 h-15 border-2 border-blue-600 rounded-full cursor-pointer'
-                />
-            </Link>
-            ) : (
-            <Link href={`/visitors/${user?.id}`}>
-                <Image
-                src={user?.doctorImage ? user.doctorImage : subImg}
-                alt='img'
-                loading='lazy'
-                width={100}
-                height={100}
-                className='w-15 h-15 object-cover border-2 border-blue-600 rounded-full'
-            />
-            </Link>
-        )
-    ) : (
-        <Link href={"/login"} className='flex items-center justify-center p-3 text-3xl'>
-            <PersonFill className='hover:text-blue-600'/>
-        </Link>
-    )
-}
-            <div className='flex items-center justify-center p-3 text-3xl'>
-                <ModeIcon onClick={handleMode} className='hover:text-blue-600'/>
-            </div>            
-        </article>
+        <>
+            {/* Bottom Mobile Navigation Bar */}
+            <article className={` ${mode === "light" ? "bg-gray-200 text-black" : "text-white bg-[#06142a]"} fixed bottom-0 z-30 left-1/2 items-center w-full -translate-x-1/2 flex justify-around gap-1 px-2 py-2 md:hidden rounded-t-3xl shadow-2xl border-t border-blue-600/30`}>
+                
+                {/* 1. Home */}
+                <Link href={"/"} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
+                    <HouseFill size={20} />
+                    <span>{t("navbar.home")}</span>
+                </Link>
+
+                {/* 2. Community */}
+                <Link href={"/feed"} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
+                    <PeopleFill size={20} />
+                    <span>{t("navbar.community")}</span>
+                </Link>
+
+                {/* 3. Center Plus Button (Direct Dashboard/Login Access) */}
+                <Link href={dashboardLink} className={`${session ? "flex" : "hidden"} flex-col items-center justify-center p-2.5 bg-blue-600 text-white rounded-full shadow-lg -mt-5 border-4 border-[#06142a] hover:bg-blue-700 transition`}>
+                    <PlusLg size={22} />
+                </Link>
+
+                {/* 4. Profile / Person Icon */}
+                {session?.user && user?.id ? (
+                    <Link href={dashboardLink} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
+                        <Image
+                            src={user?.doctorImage ? user.doctorImage : subImg}
+                            alt='img'
+                            width={22}
+                            height={22}
+                            className='w-12 h-12 object-cover border border-blue-600 rounded-full cursor-pointer'
+                        />
+                    </Link>
+                ) : (
+                    <Link href={"/login"} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
+                        <PersonFill size={20} />
+                        <span>{t("navbar.login")}</span>
+                    </Link>
+                )}
+
+                {/* 5. Menu List Button */}
+                <button 
+                    onClick={() => setOpenOverlay(true)}
+                    className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 focus:outline-none cursor-pointer hover:text-blue-600 transition'
+                >
+                    <List size={22} />
+                    <span>{t("mob_menu.title") || "القائمة"}</span>
+                </button>
+            </article>
+
+            <MobMenuOverlay userId={user?.id} />
+        </>
     )
 }

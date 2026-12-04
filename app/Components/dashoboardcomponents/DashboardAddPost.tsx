@@ -13,7 +13,7 @@ export default function DashboardAddPost() {
     const { mode } = useThemeContext()
     const [activeAlert, setActiveAlert] = useState<boolean>(false)
     const [activeAddAlert, setActiveAddAlert] = useState<boolean>(false)
-    const [uploading, setUploading] = useState<boolean>(false) // مؤشر لتحميل الصور
+    const [uploading, setUploading] = useState<boolean>(false)
     const router = useRouter()
     
     const [newPost, setNewPost] = useState<postType>(
@@ -43,7 +43,6 @@ export default function DashboardAddPost() {
         handleGetUser()
     }, [])
 
-    // دالة رفع الصور المتعددة لـ Supabase Storage وتوليد الـ Public URLs
     const uploadImagesToStorage = async (files: FileList) => {
         try {
             setUploading(true)
@@ -54,7 +53,6 @@ export default function DashboardAddPost() {
                 const fileExt = file.name.split('.').pop()
                 const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
                 
-                // الرفع للـ Bucket اللي اسمه 'images'
                 const { error: uploadError } = await supabase.storage
                     .from('images') 
                     .upload(fileName, file)
@@ -64,7 +62,6 @@ export default function DashboardAddPost() {
                     continue;
                 }
 
-                // جلب الرابط العام للصورة
                 const { data } = supabase.storage
                     .from('images')
                     .getPublicUrl(fileName)
@@ -85,7 +82,7 @@ export default function DashboardAddPost() {
 
     const handleAddPost = async (e: React.MouseEvent) => {
         e.preventDefault()
-        if (newPost?.name !== "" || newPost?.type !== "") {
+        if (newPost?.name.trim() !== "" || newPost?.type !== "") {
             const { error } = await supabase.from("posts").insert(newPost)
             
             if (error) {
@@ -117,57 +114,82 @@ export default function DashboardAddPost() {
         router.push("/feed")
     }
 
+    const inputStyle = `w-full p-3 rounded-xl border outline-none transition-all duration-200 shadow-sm ${
+    mode === "light"
+        ? "bg-white border-gray-300 text-black focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
+        : "bg-gray-900 border-gray-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+    }`;
+
     return (
-        <article className={`p-4 mt-3.5 ${mode === "light" ? "bg-gray-300" : "bg-[#1e293b]"} rounded-3xl w-full`}>
-            <h3 className='text-3xl capitalize text-blue-600 mb-3'> {t("dashboard.add.title")} </h3>
-            <form action="" className='grid grid-cols-1 gap-3 md:grid-cols-2'>
-                <div className='flex flex-col gap-1'>
-                    <label htmlFor="name"> {t("dashboard.add.name")} </label>
+        <article className={`p-4 md:p-6 mt-3.5 ${mode === "light" ? "bg-gray-300" : "bg-[#1e293b]"} rounded-3xl w-full`}>
+            <h3 className='text-3xl capitalize text-blue-600 font-bold mb-4'> {t("dashboard.add.title")} </h3>
+            
+            <form
+                className={`grid grid-cols-1 gap-5 md:grid-cols-2 p-6 rounded-2xl border-b-4 border-r-4 border-r-blue-600 border-b-blue-600 shadow-xl ${
+                    mode === "light" ? "bg-gray-200 text-black" : "bg-gray-800 text-white"
+                }`}
+            >
+                {/* اسم الحالة / العنوان */}
+                <div className='flex flex-col gap-2'>
+                    <label htmlFor="name" className="text-sm font-semibold">
+                        {t("dashboard.add.name")}
+                    </label>
                     <input
+                        id="name"
                         value={newPost.name}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setNewPost({...newPost, name: e.target.value}) }}
+                        onChange={(e) => setNewPost({ ...newPost, name: e.target.value })}
                         type="text"
-                        className='p-3 rounded-2xl border-2 border-gray-400 focus:border-blue-600'
-                        placeholder='teeth veneers'
+                        className={inputStyle}
+                        placeholder='e.g. Anterior Veneers Case'
                     />
                 </div>
 
-                <div className='flex flex-col gap-1'>
-                    <label htmlFor="type"> {t("dashboard.add.type.title")} </label>
+                {/* نوع البوست */}
+                <div className='flex flex-col gap-2'>
+                    <label htmlFor="type" className="text-sm font-semibold">
+                        {t("dashboard.add.type.title")}
+                    </label>
                     <select
-                        className={`${mode === "light" ? "bg-gray-200 text-black" : "bg-[#1e293b] text-white"} p-3 rounded-2xl border-2 border-gray-400 focus:border-blue-600`}
-                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => { setNewPost({...newPost, type: e.target.value}) }}
+                        id="type"
+                        className={inputStyle}
+                        onChange={(e) => setNewPost({ ...newPost, type: e.target.value })}
                         value={newPost.type}
                     >
-                        <option value="" disabled>{t("dashboard.add.type.choose")} </option>
+                        <option value="" disabled>{t("dashboard.add.type.choose")}</option>
                         <option value="case">{t("dashboard.add.type.case")}</option>
                         <option value="achievement">{t("dashboard.add.type.achivement")}</option>
                         <option value="certificate">{t("dashboard.add.type.certificate")}</option>
                     </select>
                 </div>
 
-                <div className='flex flex-col gap-1'>
-                    <label htmlFor="desc"> {t("dashboard.add.desc")} </label>
+                {/* الوصف (Full Width) */}
+                <div className='flex flex-col gap-2 md:col-span-2'>
+                    <label htmlFor="desc" className="text-sm font-semibold">
+                        {t("dashboard.add.desc")}
+                    </label>
                     <textarea
+                        id="desc"
                         value={newPost.description}
                         rows={4}
-                        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => { setNewPost({...newPost, description: e.target.value}) }}
-                        className='p-3 rounded-2xl border-2 border-gray-400 focus:border-blue-600'
-                        placeholder='Description...'
+                        onChange={(e) => setNewPost({ ...newPost, description: e.target.value })}
+                        className={inputStyle}
+                        placeholder='Write details about the case or achievement...'
                     />
                 </div>
 
-                <div className='flex flex-col gap-1'>
-                    <label htmlFor="image"> 
-                        {t("dashboard.add.image")} 
-                        {uploading && <span className="text-blue-500 text-sm ml-2 font-bold">   . . .</span>} 
+                {/* رفع الصور (Full Width) */}
+                <div className='flex flex-col gap-2 md:col-span-2'>
+                    <label htmlFor="image" className="text-sm font-semibold">
+                        {t("dashboard.add.image")}
+                        {uploading && <span className="text-blue-500 text-sm ml-2 font-bold animate-pulse"> . . . Uploading</span>}
                     </label>
-                    <input 
-                        className='p-3 rounded-2xl border-2 border-gray-400 focus:border-blue-600 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer' 
-                        type="file" 
+                    <input
+                        id="image"
+                        className={`${inputStyle} file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-600/20 file:text-blue-500 hover:file:bg-blue-600/30 cursor-pointer`}
+                        type="file"
                         accept="image/*"
-                        multiple // السماح باختيار صور متعددة
-                        onChange={async (e: React.ChangeEvent<HTMLInputElement>) => {
+                        multiple
+                        onChange={async (e) => {
                             const files = e.target.files;
                             if (files && files.length > 0) {
                                 const publicUrls = await uploadImagesToStorage(files);
@@ -179,20 +201,24 @@ export default function DashboardAddPost() {
                     />
                 </div>
 
-                <button 
-                    type='button' 
-                    onClick={handleAddPost} 
+                {/* زر الإضافة */}
+                <button
+                    type='button'
+                    onClick={handleAddPost}
                     disabled={uploading}
-                    className={`flex items-center gap-1 col-span-1 md:col-span-2 p-3 bg-blue-600 hover:bg-blue-800 justify-center text-2xl rounded-2xl text-white ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className={`flex items-center gap-2 col-span-1 md:col-span-2 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 justify-center text-lg font-bold text-white transition-all cursor-pointer shadow-lg ${
+                        uploading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                 >
-                    {t("dashboard.add.add")} <Plus />
+                    {t("dashboard.add.add")} <Plus size={22} />
                 </button>
             </form>
 
-            <article className={`fixed ${activeAlert ? "top-0" : "-top-full"} left-1/2 w-11/12 md:w-150 text-center rounded-3xl z-50 -translate-x-1/2 p-4 text-2xl text-red-600 ${mode === "light" ? "bg-gray-300" : "bg-[#1e293b]"}`}> 
+            {/* التنبيهات */}
+            <article className={`fixed ${activeAlert ? "top-5" : "-top-full"} left-1/2 w-11/12 md:w-150 text-center rounded-2xl z-50 -translate-x-1/2 p-4 text-xl text-red-600 shadow-2xl transition-all duration-300 ${mode === "light" ? "bg-gray-100 border border-red-500" : "bg-gray-900 border border-red-500"}`}> 
                 {t("dashboard.alert")} 
             </article>
-            <article className={`fixed ${activeAddAlert ? "top-0" : "-top-full"} left-1/2 w-11/12 md:w-150 text-center rounded-3xl z-50 -translate-x-1/2 p-4 text-2xl text-blue-600 ${mode === "light" ? "bg-gray-300" : "bg-[#1e293b]"}`}> 
+            <article className={`fixed ${activeAddAlert ? "top-5" : "-top-full"} left-1/2 w-11/12 md:w-150 text-center rounded-2xl z-50 -translate-x-1/2 p-4 text-xl text-blue-600 shadow-2xl transition-all duration-300 ${mode === "light" ? "bg-gray-100 border border-blue-500" : "bg-gray-900 border border-blue-500"}`}> 
                 {t("dashboard.addAlert")} 
             </article>
         </article>

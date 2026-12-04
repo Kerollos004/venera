@@ -122,7 +122,7 @@ export default function Profile({ profile }: { profile: ProfileType }) {
 
     if (!isAuthenticated || !profile) {
         return (
-            <main className={`w-full min-h-screen flex flex-col items-center justify-center px-3.5 md:pt-20 py-10 ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#0f172a] text-white"}`}>
+            <main className={`w-full min-h-screen flex flex-col items-center justify-center px-3.5 md:pt-20  py-10 ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#0f172a] text-white"}`}>
                 <div className={`p-8 rounded-3xl text-center max-w-md shadow-xl ${mode === "light" ? "bg-white" : "bg-[#1e293b]"}`}>
                     <h3 className='text-2xl font-bold text-red-500 mb-3'>
                         {t("profile.alert")}
@@ -136,7 +136,7 @@ export default function Profile({ profile }: { profile: ProfileType }) {
     }
 
     return (
-        <main className={`w-full min-h-screen bg-fixed md:pt-20 py-10 px-3.5 md:px-10 ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#0f172a] text-white"}`}>
+        <main className={`w-full min-h-screen bg-fixed pt-20 py-10 px-3.5 md:px-10 ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#0f172a] text-white"}`}>
             <section className='flex flex-col md:flex-row items-center gap-2.5 justify-between mb-4'>
                 <article className='flex flex-col gap-2.5'>
                     <article className='flex flex-col md:flex-row items-center gap-2.5'>
@@ -149,14 +149,17 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                             loading='lazy'
                         />
                         <article className='text-center md:text-left'>
-                            <h3 className='text-4xl text-blue-500 mb-1 font-bold'>{profile.doctorName}</h3>
+                            <h3 className='text-4xl text-center text-blue-500 mb-1 font-bold'>{profile.doctorName}</h3>
                             {profile.doctorTitle ? <p>{profile.doctorTitle}</p> : ""}
                         </article>
                     </article>
                     <article>
-                        <Link className={`p-3 px-8 rounded-3xl ${!isOwner ? "hidden" : "inline-block"} border w-fit border-blue-600 hover:bg-blue-800 font-semibold`} href={`/doctor_dashboard/${profile?.id}`}> 
-                            {t("profile.view")} 
-                        </Link>
+                        {isOwner && (
+                            <Link className="p-3 px-8 rounded-3xl inline-block border w-fit border-blue-600 hover:bg-blue-800 font-semibold" href={`/doctor_dashboard/${profile?.id}`}> 
+                                {t("profile.view")} 
+                            </Link>
+                        )}
+                        
                     </article>
                 </article>
 

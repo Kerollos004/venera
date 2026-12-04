@@ -26,7 +26,7 @@ export default function Gallery({ images , id }: { images: string[] , id?:string
                     setOpenGallery(false);
                     setCurrentIndex(0);
                 }}
-                className="absolute top-6 right-6 text-white bg-slate-800/80 hover:bg-slate-700 font-bold w-10 h-10 flex items-center justify-center rounded-full transition shadow-lg z-50 cursor-pointer"
+                className="absolute top-6 left-6 text-white bg-slate-800/80 hover:bg-slate-700 font-bold w-10 h-10 flex items-center justify-center rounded-full transition shadow-lg z-50 cursor-pointer"
             >
                 ✕
             </button>
@@ -61,7 +61,7 @@ export default function Gallery({ images , id }: { images: string[] , id?:string
             </div>
 
             {/* سويبر الصور المصغرة الجديد */}
-            <div className="w-full max-w-xl px-4">
+            <div className="w-auto  px-4">
                 {imageArray.length > 0 && (
                     <Swiper
                         spaceBetween={10}

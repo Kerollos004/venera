@@ -4,66 +4,168 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../assets/supabase-client';
 
 import SearchResult from './SearchResult';
-import { ProfileType } from '../assets/assets';
-import { XCircleFill } from 'react-bootstrap-icons';
-import { useOpenSearchDoctorsContext } from '../assets/contexts';
+import { ClinicType, ProfileType } from '../assets/assets';
+import { XCircleFill, X } from 'react-bootstrap-icons';
+import { useOpenSearchDoctorsContext, useThemeContext } from '../assets/contexts';
+import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
+import Image from 'next/image';
 
 export default function SearchContainer() {
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [allUsers, setAllUsers] = useState<ProfileType[]>([]);
-    const [searchedUsers, setSearchedUsers] = useState<ProfileType[]>([]);
-    const {setOpenSearchDoctors , openSearchDoctors } =  useOpenSearchDoctorsContext()
+    const [allUsers, setAllUsers] = useState<ProfileType[]>([]);       // المستخدمين العاديين
+    const [allDoctors, setAllDoctors] = useState<ProfileType[]>([]);   // الأطباء
+    const [allClinics, setAllClinics] = useState<ClinicType[]>([]);     // العيادات
     
-    const getUsers = async () => {
-        const {  data } = await supabase.from("users").select("*")
-        if (data) {
-            setAllUsers(data)
+    const [searchedUsers, setSearchedUsers] = useState<ProfileType[]>([]);
+    const [searchedDoctors, setSearchedDoctors] = useState<ProfileType[]>([]);
+    const [searchedClinics, setSearchedClinics] = useState<ClinicType[]>([]);
+
+    const { setOpenSearchDoctors, openSearchDoctors } = useOpenSearchDoctorsContext();
+    const { mode } = useThemeContext();
+    const { t } = useTranslation();
+    
+    // جلب الدكاترة والمستخدمين والعيادات أول ما المكون يفتح
+    const getData = async () => {
+        const { data: usersData } = await supabase.from("users").select("*");
+        if (usersData) {
+            const users = usersData.filter(u => u.doctorType !== "dentist");
+            setAllUsers(users);
+
+            const doctors = usersData.filter(u => u.doctorType === "dentist");
+            setAllDoctors(doctors);
         }
-    }
+
+        const { data: clinicsData } = await supabase.from("clinics").select("*");
+        if (clinicsData) setAllClinics(clinicsData);
+    };
 
     useEffect(() => {
-        getUsers()
-    }, [])
+        getData();
+    }, []);
 
-const handleSearch = (query: string) => {
+    const handleSearch = (query: string) => {
         setSearchQuery(query);
         
         if (!query.trim()) {
             setSearchedUsers([]);
+            setSearchedDoctors([]);
+            setSearchedClinics([]);
             return;
         }
 
-        const filtered = allUsers.filter((user) => 
-            user?.doctorName?.toLowerCase().includes(query.toLowerCase())
-        );
+        const lowerQuery = query.toLowerCase();
 
-        setSearchedUsers(filtered);
+        // 1. فلترة الأطباء لوحدهم
+        const filteredDoctors = allDoctors.filter((doc) => 
+            doc?.doctorName?.toLowerCase().includes(lowerQuery)
+        );
+        setSearchedDoctors(filteredDoctors);
+
+        // 2. فلترة المستخدمين العاديين لوحدهم
+        const filteredUsers = allUsers.filter((user) => 
+            user?.doctorName?.toLowerCase().includes(lowerQuery)
+        );
+        setSearchedUsers(filteredUsers);
+
+        // 3. فلترة العيادات لوحدها
+        const filteredClinics = allClinics.filter((clinic) => 
+            clinic?.clinic_name?.toLowerCase().includes(lowerQuery) 
+        );
+        setSearchedClinics(filteredClinics);
     };
 
-    const searchUsersMap = searchedUsers.map(user => {
-        return (
-            <SearchResult profile={user} key={user?.id} />
-        )
-    })
-
-
     return (
-        <section className={`  ${openSearchDoctors?"fixed":"hidden"} inset-0 z-70 flex flex-col items-center justify-start px-2.5 py-10 md:px-40 bg-black/60 backdrop-blur-sm animate-fadeIn`}>
-            <input className='w-full p-3 text-white rounded-2xl border-2 mb-4 border-gray-200 focus:border-blue-600'
-                type="text"
-                value={searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setSearchQuery(e.target.value)
-                    handleSearch(e.target.value)
-                }}
+        <section className={`w-full min-h-screen overflow-y-scroll ${openSearchDoctors ? "fixed" : "hidden"} inset-0 z-70 flex flex-col items-center justify-start px-2.5 py-10 md:px-40 ${
+            "bg-black/80 text-white"
+        } backdrop-blur-md animate-fadeIn`}>
+            
+            {/* زرار خروج علوي سريع وواضح */}
+            <div className="w-full max-w-2xl flex justify-end mb-2">
+                <button 
+                    onClick={() => setOpenSearchDoctors(false)}
+                    className="flex items-center gap-1.5 bg-red-600/20 text-red-500 hover:bg-red-600 hover:text-white px-4 py-2 rounded-xl transition-all font-bold text-sm cursor-pointer"
+                >
+                    <X className="text-xl" /> {t("search.close_search") || "إغلاق البحث"}
+                </button>
+            </div>
+
+            {/* صندوق البحث (متوافق مع الدارك واللايت مود) */}
+            <div className="w-full max-w-2xl relative mb-6">
+                <input 
+                    className={`w-full p-4 rounded-2xl border-2 outline-none shadow-lg text-lg transition-colors ${
+                        mode === "light" 
+                            ? "bg-gray-100 text-black border-gray-300 focus:border-blue-600" 
+                            : "bg-slate-900/90 text-white border-slate-700 focus:border-blue-500"
+                    }`}
+                    type="text"
+                    placeholder={t("search.placeholder") || "ابحث عن طبيب، عيادة، أو مستخدم..."}
+                    value={searchQuery}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                        handleSearch(e.target.value);
+                    }}
+                    autoFocus
+                />
+            </div>
+
+            {/* نتائج البحث مقسمة ومرتبة */}
+            <div className="w-full max-w-2xl flex flex-col gap-4">
+                
+                {/* قسم الأطباء */}
+                {searchedDoctors.length > 0 && (
+                    <>
+                        <h4 className="text-blue-500 text-sm font-bold px-2">{t("search.doctors_section") || "الأطباء"} ({searchedDoctors.length})</h4>
+                        {searchedDoctors.map(doctor => (
+                            <SearchResult profile={doctor} key={doctor?.id} />
+                        ))}
+                    </>
+                )}
+
+                {/* قسم العيادات */}
+                {searchedClinics.length > 0 && (
+                    <>
+                        <h4 className="text-green-500 text-sm font-bold px-2 mt-2">{t("search.clinics_section") || "العيادات والمراكز"} ({searchedClinics.length})</h4>
+                        {searchedClinics.map(clinic => (
+                            <Link 
+                                href={`/clinic/${clinic.id}`} 
+                                key={clinic.id}
+                                onClick={() => setOpenSearchDoctors(false)}
+                                className={`flex items-center gap-4 p-3 rounded-2xl border transition shadow-md ${
+                                    mode === "light" ? "bg-white border-gray-200 text-black" : "bg-[#102034] border-slate-700 text-white"
+                                } hover:border-blue-500`}
+                            >
+                                <div className="relative w-12 h-12 rounded-full overflow-hidden bg-slate-800 shrink-0 border border-blue-500">
+                                    <Image 
+                                        src={clinic.clinic_image || "/images/images (9).png"} 
+                                        alt={clinic.clinic_name}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-blue-500 text-base">{clinic.clinic_name}</h3>
+                                </div>
+                            </Link>
+                        ))}
+                    </>
+                )}
+
+                {/* قسم المستخدمين الآخرين */}
+                {searchedUsers.length > 0 && (
+                    <>
+                        <h4 className="text-gray-500 text-sm font-bold px-2 mt-2">{t("search.users_section") || "مستخدمين آخرين"} ({searchedUsers.length})</h4>
+                        {searchedUsers.map(user => (
+                            <SearchResult profile={user} key={user?.id} />
+                        ))}
+                    </>
+                )}
+            </div>
+
+            {/* زرار إغلاق سفلي كبير */}
+            <XCircleFill 
+                onClick={() => setOpenSearchDoctors(false)} 
+                className={`mt-15 text-3xl hover:text-red-600 ${mode === "light" ? "text-black" : "text-white"} cursor-pointer transition-transform hover:scale-110`} 
             />
-
-            {searchUsersMap}
-
-            <XCircleFill onClick={() => {
-                setOpenSearchDoctors(false)
-            }} className=' mt-100 text-4xl hover:text-red-600 text-white'/>
-
         </section>
     );
 }

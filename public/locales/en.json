@@ -3,17 +3,40 @@
     "home": "home",
     "community": "community",
     "pricing": "plans",
-    "login":"login"
+    "login": "login",
+    "my_clinics": "my clinics",
+    "add_clinic": "add clinic"
 },
 "hero": {
-    "welcome": "welcome to venera",
-    "description": "the best platform for dentists",
-    "btn1":"check the community",
-    "btn2":"choose plan"
+    "badge": "The Premier Medical Ecosystem",
+    "title": "Smart platforms powering your dental practice in one place"  ,
+    "description": "An integrated ecosystem designed to streamline clinic workflows, showcase clinical cases, and connect dental professionals effortlessly.",
+    "btn1": "Start Exploring",
+    "btn2": "Pricing",
+    "status_live": "Live Now",
+    "status_soon": "Coming Soon",
+    "products": {
+        "venera": {
+            "name": " special community ",
+            "desc": "For dentists: share your clinical cases, discuss with peers, and build your reputation. for Free  ."
+        },
+        "soon1": { 
+            "name": "Clinic Bookings", 
+            "desc": "A smart appointment scheduling system connecting patients directly to your clinic." 
+        },
+        "soon2": { 
+            "name": "Smart Patient Records", 
+            "desc": "Secure cloud archiving for dental cases, X-rays, and patient treatment histories." 
+        },
+        "soon3": { 
+            "name": "Dental Store", 
+            "desc": "An integrated marketplace to order dental instruments, materials, and clinic supplies easily." 
+        }
+    }
 },
-"about":{
-    "aboutTitle":"what is venera",
-    "aboutText": "Venera is the premier specialized platform empowering dentists to build a distinguished digital footprint. We provide the essential tools to transform your professional journey into an interactive portfolio that showcases your clinical precision, certified credentials, and scientific achievements. Our mission is to connect dental visionaries within a sophisticated professional community, while bolstering patient trust through high-end visual storytelling that reflects luxury and uncompromising professionalism."
+"about": {
+    "aboutTitle": "What is Venera?",
+    "aboutText": "Venera is the premier specialized ecosystem built exclusively for dentists and clinics. We provide the essential tools to transform your clinical journey into an interactive portfolio that showcases your precision and expertise. Our mission goes beyond case sharing—we connect dental professionals within a sophisticated community while bridging the gap to patients through high-end visual storytelling that reflects luxury and uncompromising professionalism."
 },
 
 "services": {
@@ -215,12 +238,144 @@
     "image": "Profile Image"
 },
 "banners": {
-    "freeExperince": "Enjoy your experience as a Venera Pro user free for 3 months!"
+    "freeExperince": "Enjoy your experience as a Venera Pro user free "
 },
 "feedback": {
     "title": "Add Feedback",
     "placeholder": "Type your feedback here...",
     "submit": "Submit Feedback"
+},
 
-}
+"comments": {
+    "all_comments": "all comments",
+    "loading": "Loading comments...",
+    "no_comments": "no comments yet"
+},
+
+"clinics": {
+"clinic_dashboard": {
+    "doctors_title": "Clinic Doctors",
+    "loading_doctors": "Loading doctors...",
+    "posts_label": "Posts:",
+    "posts_count": "posts added",
+    "no_doctors": "No doctors assigned to this clinic yet",
+    "posts_title": "Clinic Posts",
+    "no_posts": "No clinic posts found.",
+    "total_likes": "Total Likes",
+    "total_comments": "Total Comments",
+    "delete_success": "Post deleted successfully",
+    "stats": {
+        "all_posts": "All Posts",
+        "all_likes": "All Likes",
+        "all_comments": "All Comments"
+    }
+},
+    "add_clinic": {
+        "title": "Add New Clinic / Medical Group",
+        "name_label": "Clinic Name",
+        "name_placeholder": "e.g. The Sun Dental Clinic...",
+        "address_label": "Clinic Address",
+        "address_placeholder": "e.g. 23 Tahrir St, Alexandria...",
+        "phone_label": "Clinic Phone",
+        "phone_placeholder": "e.g. 01250000000",
+        "logo_label": "Clinic Logo",
+        "logo_upload": "Click to upload clinic logo",
+        "submit": "Create Clinic",
+        "submitting": "Creating Clinic..."
+    },
+    "clinic_add_post": {
+        "title": "Add Clinic Case",
+        "case_title": "Case Title / Name",
+        "case_placeholder": "e.g. Anterior Veneers Case",
+        "desc": "Description",
+        "desc_placeholder": "Write details about the case...",
+        "image": "Case Images",
+        "uploading": "... Uploading",
+        "add_btn": "Add Post",
+        "alert": "Please fill in the required fields",
+        "add_alert": "Post added successfully"
+    },
+    "clinic_doctors": {
+        "title": "Our Doctors",
+        "no_doctors": "No doctors found",
+        "add_doctor": "Add Doctor",
+        "select_doctor": "Select a doctor to add:",
+        "loading": "Loading doctors...",
+        "default_name": "Doctor",
+        "default_title": "Dentist",
+        "add_btn": "Add",
+        "adding_btn": "Adding...",
+        "no_available": "No available doctors to add."
+    },
+    "clinic_feedbacks": {
+        "title": "Clinic Feedbacks",
+        "no_feedbacks": "No feedbacks yet",
+        "add_feedback": "Add Feedback"
+    },
+    "clinic_post": {
+        "by": "By",
+        "official_doctor": "Official Doctor",
+        "see_more": "See More",
+        "see_less": "See Less",
+        "view_dashboard": "View Clinic Dashboard"
+    },
+    "clinic_posts": {
+        "title": "Clinic Posts"
+    },
+    "clinic_qr": {
+        "title": "Clinic QR Code",
+        "subtitle": "Scan this QR code to visit the official clinic page"
+    },
+    "clinic_head": {
+        "dashboard_btn": "Clinic Dashboard",
+        "whatsapp_tooltip": "Contact via WhatsApp",
+        "map_tooltip": "View on Google Maps"
+    }
+
+
+},
+
+"mob_menu": {
+    "title": "Menu",
+    "plans_billing": "Plans & Billing",
+    "my_clinics": "My Clinics",
+    "add_clinic": "Add Clinic",
+    "view_dashboard": "View Clinic Dashboard",
+    "no_clinics": "No clinics assigned yet.",
+    "switch_to_english": "Switch to English (En)",
+    "switch_to_arabic": "Switch to Arabic (Ar)",
+    "dark_mode": "Dark Mode",
+    "light_mode": "Light Mode"
+},
+
+"upcoming_updates": {
+    "section_title": "What's Coming Next?",
+    "section_subtitle": "We're constantly evolving to build an all-in-one ecosystem for dental professionals and clinics.",
+    "features": {
+        "f1": {
+            "title": "Smart Clinic Bookings",
+            "desc": "Manage patient appointments, schedules, and clinic workflows seamlessly."
+        },
+        "f2": {
+            "title": "Smart Patient Records",
+            "desc": "Secure cloud archiving for X-rays, clinical cases, and customized treatment plans."
+        },
+        "f3": {
+            "title": "Dental Store",
+            "desc": "Order all your dental instruments, materials, and clinic supplies with just a click."
+        }
+    }
+},
+
+
+  "search": {
+    "placeholder": "Search for doctor, clinic, or user...",
+    "close_search": "Close Search",
+    "doctors_section": "Doctors",
+    "clinics_section": "Clinics & Centers",
+    "users_section": "Other Users",
+    "medical_clinic": "Medical Clinic"
+  }
+
+
 }

@@ -17,6 +17,7 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
     const [title, setTitle] = useState<string>(profile?.doctorTitle ? profile?.doctorTitle : "")
     const [bio, setBio] = useState<string>(profile?.doctorBio ? profile?.doctorBio : "")
     const [image, setImage] = useState<string>(profile?.doctorImage ? profile?.doctorImage : "")
+    const [uploading, setUploading] = useState<boolean>(false)
     const { t } = useTranslation()
 
     // دالة استخراج مسار الصورة القديمة لحذفها لو كانت برابط مختلف
@@ -30,6 +31,7 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
     const uploadImageToStorage = async (file: File) => {
         try {
             if (!profile?.id) return null;
+            setUploading(true);
 
             const fileExt = file.name.split('.').pop()
             // تثبيت اسم الملف بناءً على الـ ID عشان الـ upsert يستبدل القديمة ويهلكها فوراً
@@ -65,6 +67,8 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
         } catch (error) {
             console.error("Unexpected error:", error)
             return null
+        } finally {
+            setUploading(false);
         }
     }
 
@@ -92,22 +96,43 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
         setOpenUpdateProfile(false)
     }
 
+    const inputStyle = `w-full p-2.5 rounded-xl border outline-none transition-all duration-200 ${
+        mode === "light"
+            ? "bg-white border-gray-400 text-black focus:border-blue-600"
+            : "bg-gray-900 border-gray-700 text-white focus:border-blue-500"
+    }`;
+
     return (
-        <section className={`w-full fixed top-0 left-0 z-50 p-10 h-screen ${openUpdateProfile ? "flex" : "hidden"} justify-center items-center bg-white/10 backdrop-blur-md`}>
-            <form onSubmit={handleUpdateProfile} className={`w-11/12 md:w-[800px] p-6 rounded-3xl ${mode === "light" ? "bg-gray-300 text-black" : "text-white bg-[#1e293b]"}`}>
-                
+        <section className={`inset-0 fixed z-50 px-4 py-10 overflow-y-auto ${openUpdateProfile ? "flex" : "hidden"} justify-center items-center bg-black/70 backdrop-blur-sm animate-fadeIn`}>
+            
+            {/* زرار الإغلاق الموحد */}
+            <button
+                type="button"
+                onClick={() => setOpenUpdateProfile(false)}
+                className="absolute top-6 left-6 z-10 p-2.5 rounded-full  hover:text-red-600 text-white transition-all cursor-pointer"
+                title="Close"
+            >
+                <BoxArrowLeft size={24} />
+            </button>
+
+            <form 
+                onSubmit={handleUpdateProfile} 
+                className={`w-full md:w-[650px] p-6 rounded-2xl border-b-4 border-r-4 border-r-blue-600 border-b-blue-600 shadow-2xl flex flex-col gap-4 ${
+                    mode === "light" ? "bg-gray-200 text-black" : "bg-gray-800 text-white"
+                }`}
+            >
                 {/* Image Upload */}
-                <div className="flex flex-col justify-center items-center gap-1">
+                <div className="flex flex-col justify-center items-center gap-2">
                     <Image
                         src={image ? image : subImg}
                         alt='img'
                         width={200}
                         height={200}
-                        className='w-36 h-36 rounded-full mb-3 border-2 border-blue-600 object-cover'
+                        className='w-32 h-32 rounded-full border-2 border-blue-600 object-cover shadow-md'
                     />
                     <div className='w-full'>
                         <input 
-                            className={`w-full mb-2.5 p-2 rounded-2xl border border-white focus:border-blue-600 mt-1 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100`} 
+                            className={`${inputStyle} file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600/20 file:text-blue-500 hover:file:bg-blue-600/30 cursor-pointer`} 
                             type="file"  
                             accept="image/*"
                             onChange={async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,31 +148,34 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
                     </div>
                 </div>
 
-                <div className="flex flex-col">
-                    <label htmlFor="name"> {t("updateProfile.name")} </label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="name" className="text-sm font-semibold"> {t("updateProfile.name")} </label>
                     <input 
+                        id="name"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                        className='w-full mb-2.5 p-2 rounded-2xl border border-white focus:border-blue-600 mt-1 outline-none' 
+                        className={inputStyle} 
                         type="text" 
                         value={name} 
                     />
                 </div>
 
-                <div className="flex flex-col">
-                    <label htmlFor="title"> {t("updateProfile.title")} </label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="title" className="text-sm font-semibold"> {t("updateProfile.title")} </label>
                     <input 
+                        id="title"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-                        className='w-full mb-2.5 p-2 rounded-2xl border border-white focus:border-blue-600 mt-1 outline-none' 
+                        className={inputStyle} 
                         type="text" 
                         value={title} 
                     />
                 </div>
 
-                <div className="flex flex-col">
-                    <label htmlFor="bio"> {t("updateProfile.bio")} </label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="bio" className="text-sm font-semibold"> {t("updateProfile.bio")} </label>
                     <textarea 
+                        id="bio"
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setBio(e.target.value)}
-                        className='w-full mb-2.5 p-2 rounded-2xl border border-white focus:border-blue-600 mt-1 outline-none' 
+                        className={inputStyle} 
                         value={bio} 
                         rows={3}
                     />
@@ -155,16 +183,12 @@ export default function DashboardUpadateProfile({ profile }: { profile: ProfileT
 
                 <button 
                     type="submit"
-                    className={`w-full p-3 cursor-pointer rounded-3xl bg-blue-600 hover:bg-blue-800 text-white font-semibold transition`}
+                    disabled={uploading}
+                    className="mt-1 w-full py-3 cursor-pointer rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold transition-all shadow-lg"
                 > 
-                    {t("dashboard.settings.update")}
+                    {uploading ? "..." : t("dashboard.settings.update")}
                 </button>
             </form>
-
-            <BoxArrowLeft
-                className='absolute top-5 left-5 text-3xl hover:text-red-600 cursor-pointer'
-                onClick={() => setOpenUpdateProfile(false)} 
-            />
         </section>
     )
 }

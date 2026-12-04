@@ -1,5 +1,4 @@
-
-
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client"
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
@@ -54,6 +53,35 @@ export default function CommentForm({ post }: { post: postType }) {
         fetchUserProfile()
     }, [])
 
+    // دالة إرسال الإشعار لصاحب البوست عند إضافة تعليق
+    const sendCommentNotification = async () => {
+        try {
+            if (!post?.id || !currentUserId) return;
+
+            const postOwnerId = post?.user_id;
+            // لو صاحب البوست هو نفس الشخص اللي علق، مبعتش إشعار
+            if (!postOwnerId || postOwnerId === currentUserId) return;
+
+            const senderName = profile?.doctorName || "أحد الأطباء";
+
+            const { error } = await supabase.from("notifications").insert([{
+                user_id: postOwnerId,
+                post_id: post.id,
+                title: "تعليق جديد 💬",
+                body: `قام ${senderName} بالتعليق على منشورك "${post.name || 'الخاص بك'}"`,
+                url: `/feed`,
+                type: "comment",
+                is_read: false
+            }]);
+
+            if (error) {
+                console.error("🔥 Error sending comment notification:", error.message);
+            }
+        } catch (err) {
+            console.error("Unexpected error in comment notification:", err);
+        }
+    };
+
     const handleAddComment = async () => {
 
         const { data } = await supabase.auth.getSession()
@@ -88,6 +116,8 @@ export default function CommentForm({ post }: { post: postType }) {
             console.log("error in adding comment", error.message)
         } else {
             setCommentText("") 
+            // إرسال الإشعار بعد نجاح إضافة التعليق
+            await sendCommentNotification()
         }
 
         setIsSubmitting(false)

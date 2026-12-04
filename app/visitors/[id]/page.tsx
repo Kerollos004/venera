@@ -40,7 +40,7 @@ export default async function Visitor({ params }: { params: Promise<{ id: string
     }
     const feedBacks = await fetchVisitorFeedBacks() || []
     return (
-        <main className=' w-full min-h-screen bg-fixed  overflow-x-hidden py-20  px-3.5 md:px-10'>
+        <main className=' w-full min-h-screen bg-fixed  overflow-x-hidden py-20  pt-20  px-3.5 md:px-10'>
             <VisitorData feedBacks={feedBacks} visitor={visitor}/>
         </main>
     )

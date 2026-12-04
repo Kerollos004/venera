@@ -47,7 +47,7 @@ export default function About() {
                 initial={{ opacity: 0, y: "-20px" }}
                 whileInView={{ opacity: 1, y: "0" }}
                 viewport={{amount:.5 , once:true}}
-                className='text-3xl md:text-5xl text-center text-blue-600 mb-3.5'
+                className='text-3xl md:text-5xl font-bold text-center text-blue-600 mb-3.5'
             >
                 {t("about.aboutTitle")}
             </motion.h3>

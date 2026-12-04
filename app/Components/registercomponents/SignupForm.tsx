@@ -15,7 +15,7 @@ export default function SignUpForm() {
     const { t } = useTranslation()
     const [activeAlert, setActiveAlert] = useState<boolean>(false)
     const [loading, setLoading] = useState<boolean>(false)
-    const [imageFile, setImageFile] = useState<File | null>(null) // حفظ ملف الصورة مؤقتاً لحد التسجيل
+    const [imageFile, setImageFile] = useState<File | null>(null)
 
     const [user, setUser] = useState<signupType>({
         doctorName: "",
@@ -31,7 +31,6 @@ export default function SignUpForm() {
     })
     const router = useRouter()
 
-    // دالة رفع الصورة للـ Storage
     const uploadProfileImage = async (file: File, userId: string) => {
         const fileExt = file.name.split('.').pop()
         const fileName = `profiles/${userId}_${Date.now()}.${fileExt}`
@@ -63,7 +62,6 @@ export default function SignUpForm() {
 
         setLoading(true)
 
-        // 1. إنشاء الحساب في Supabase Auth
         const { data: authData, error: authError } = await supabase.auth.signUp({
             email: user.doctorEmail,
             password: user.password,
@@ -80,12 +78,10 @@ export default function SignUpForm() {
         if (userId) {
             let finalImageUrl = ""
 
-            // 2. لو اليوزر اختار صورة، ارفعها دلوقتي بعد ما بقى عنده ID وصلاحية
             if (imageFile) {
                 finalImageUrl = await uploadProfileImage(imageFile, userId)
             }
 
-            // 3. إدخال البيانات في جدول users
             const { error: dbError } = await supabase
                 .from('users')
                 .insert({
@@ -113,24 +109,27 @@ export default function SignUpForm() {
         }
     }
 
-    const inputStyle = `p-2.5 focus:border-blue-600 outline-none mb-1 border rounded-xl transition-all ${
-        mode === "light" ? "bg-white border-gray-300" : "bg-gray-800 border-gray-600 text-white"
+    const inputStyle = `w-full p-2.5 rounded-xl border outline-none transition-all duration-200 ${
+        mode === "light"
+            ? "bg-white border-gray-400 text-black focus:border-blue-600"
+            : "bg-gray-900 border-gray-700 text-white focus:border-blue-500"
     }`
 
     return (
-        <article className={`p-6 rounded-2xl shadow-xl transition-all ${
-            mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"
-        } w-11/12 md:w-175 border-t-4 border-blue-600`}>
+        <article className={`p-6 rounded-2xl border-b-4 border-r-4 border-r-blue-600 border-b-blue-600 shadow-2xl transition-all ${
+            mode === "light" ? "bg-gray-200 text-black" : "bg-gray-800 text-white"
+        } w-11/12 md:w-[700px]`}>
 
-            <h3 className='text-3xl font-black text-blue-600 mb-6 text-center uppercase tracking-tight'>
+            <h3 className='text-3xl font-black text-blue-500 mb-6 text-center uppercase tracking-tight'>
                 {t("register.signUp.title")}
             </h3>
 
             <form className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 
-                <div className="flex flex-col gap-1">
-                    <label className='text-sm font-semibold' htmlFor="name"> {t("register.signUp.name")} </label>
+                <div className="flex flex-col gap-1.5">
+                    <label className='text-sm font-semibold' htmlFor="name">{t("register.signUp.name")}</label>
                     <input
+                        id="name"
                         name="name"
                         value={user.doctorName}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUser({ ...user, doctorName: e.target.value })}
@@ -142,9 +141,10 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Phone Number */}
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                     <label className='text-sm font-semibold' htmlFor="phoneNumber">{t("register.signUp.number")}</label>
                     <input
+                        id="phoneNumber"
                         name="phoneNumber"
                         value={user.doctorPhoneNumber}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUser({ ...user, doctorPhoneNumber: e.target.value })}
@@ -156,9 +156,10 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Email */}
-                <div className="flex flex-col gap-1">
-                    <label className='text-sm font-semibold' htmlFor="email">{t("register.signUp.email")} </label>
+                <div className="flex flex-col gap-1.5">
+                    <label className='text-sm font-semibold' htmlFor="email">{t("register.signUp.email")}</label>
                     <input
+                        id="email"
                         name="email"
                         value={user.doctorEmail}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUser({ ...user, doctorEmail: e.target.value })}
@@ -170,21 +171,22 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Password */}
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                     <label className='text-sm font-semibold' htmlFor="password">{t("register.signUp.password")}</label>
                     <div className="relative w-full">
                         <input
+                            id="password"
                             name="password"
                             value={user.password}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUser({ ...user, password: e.target.value })}
-                            className={`${inputStyle} w-full pr-10`}
+                            className={`${inputStyle} pr-10`}
                             type={showPassword ? "text" : "password"}
                             placeholder='••••••••'
                             required
                         />
                         <div
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-3 cursor-pointer text-blue-600 hover:text-blue-700"
+                            className="absolute right-3 top-3 cursor-pointer text-blue-500 hover:text-blue-400"
                         >
                             {showPassword ? <EyeSlashFill size={18} /> : <EyeFill size={18} />}
                         </div>
@@ -192,9 +194,10 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Role Selection */}
-                <div className="flex flex-col gap-1">
-                    <label className='text-sm font-semibold'>{t("register.signUp.i-am.iam")}</label>
+                <div className="flex flex-col gap-1.5">
+                    <label className='text-sm font-semibold' htmlFor="role">{t("register.signUp.i-am.iam")}</label>
                     <select
+                        id="role"
                         value={user.doctorType}
                         name="role"
                         onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setUser({ ...user, doctorType: e.target.value })}
@@ -207,25 +210,27 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Image Upload */}
-                <div className="flex flex-col gap-1">
-                    <label className='text-sm font-semibold'>{t("register.signUp.pic")}</label>
+                <div className="flex flex-col gap-1.5">
+                    <label className='text-sm font-semibold' htmlFor="pic">{t("register.signUp.pic")}</label>
                     <input
-                        className={`${inputStyle} file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100`}
+                        id="pic"
+                        className={`${inputStyle} file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600/20 file:text-blue-500 hover:file:bg-blue-600/30 cursor-pointer`}
                         type="file"
                         accept="image/*"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                             const file = e.target.files?.[0]
                             if (file) {
-                                setImageFile(file) // حفظ الملف فقط دون تحويله لـ Base64
+                                setImageFile(file)
                             }
                         }}
                     />
                 </div>
 
-                {/* address */}
-                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1 col-span-1 md:col-span-2`}>
-                    <label className='text-sm font-semibold'>{t("register.signUp.address")}</label>
+                {/* Address */}
+                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1.5 col-span-1 md:col-span-2`}>
+                    <label className='text-sm font-semibold' htmlFor="address">{t("register.signUp.address")}</label>
                     <input
+                        id="address"
                         placeholder='Clinic address...'
                         value={user.doctorAddress}
                         className={inputStyle}
@@ -233,24 +238,28 @@ export default function SignUpForm() {
                     />
                 </div>
 
-                {/* title */}
-                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1 col-span-1 md:col-span-2`}>
-                    <label className='text-sm font-semibold'>{t("register.signUp.jobTitle")}</label>
+                {/* Title */}
+                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1.5 col-span-1 md:col-span-2`}>
+                    <label className='text-sm font-semibold' htmlFor="jobTitle">{t("register.signUp.jobTitle")}</label>
                     <textarea
+                        id="jobTitle"
                         placeholder='Bachelor of dentistry...'
                         value={user.doctorTitle}
                         className={inputStyle}
+                        rows={2}
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setUser({ ...user, doctorTitle: e.target.value })}
                     />
                 </div>
 
-                {/* bio */}
-                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1 col-span-1 md:col-span-2`}>
-                    <label className='text-sm font-semibold'>{t("register.signUp.bio")}</label>
+                {/* Bio */}
+                <div className={`${user.doctorType === "dentist" ? "flex" : "hidden"} flex-col gap-1.5 col-span-1 md:col-span-2`}>
+                    <label className='text-sm font-semibold' htmlFor="bio">{t("register.signUp.bio")}</label>
                     <textarea
+                        id="bio"
                         placeholder='I am a dentist...'
                         value={user.doctorBio}
                         className={inputStyle}
+                        rows={3}
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setUser({ ...user, doctorBio: e.target.value })}
                     />
                 </div>
@@ -259,7 +268,7 @@ export default function SignUpForm() {
                     onClick={handleCreate}
                     disabled={loading}
                     type="button"
-                    className={`md:col-span-2 col-span-1 mt-4 bg-blue-600 hover:bg-blue-900 text-white font-bold py-3 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg cursor-pointer ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`md:col-span-2 col-span-1 mt-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold py-3 rounded-xl transition-all shadow-lg cursor-pointer ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
                     {loading ? "..." : t("register.signUp.loginBtn")}
                 </button>
@@ -268,13 +277,15 @@ export default function SignUpForm() {
             <div className="flex mt-6 justify-center flex-col md:flex-row items-center gap-2 text-sm opacity-80">
                 <p>{t("register.signUp.already")}</p>
                 <button
+                    type="button"
                     onClick={() => setForm("login")}
-                    className='text-blue-600 font-bold hover:underline cursor-pointer'
+                    className='text-blue-500 font-bold hover:underline cursor-pointer'
                 >
                     {t("register.signUp.login")}
                 </button>
             </div>
-            <article className={`fixed ${activeAlert ? "top-0" : "-top-full"} left-1/2 w-11/12 md:w-150 text-center rounded-3xl z-50 -translate-x-1/2 p-4 text-2xl text-red-600 ${mode === "light" ? "bg-gray-300" : "bg-[#1e293b]"}`}>
+
+            <article className={`fixed ${activeAlert ? "top-5" : "-top-full"} transition-all duration-300 left-1/2 w-11/12 md:w-[500px] text-center rounded-2xl border border-red-500 z-50 -translate-x-1/2 p-4 text-lg font-semibold text-red-500 shadow-2xl ${mode === "light" ? "bg-gray-200" : "bg-gray-900"}`}>
                 {t("register.alert")}
             </article>
         </article>

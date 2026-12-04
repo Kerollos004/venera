@@ -47,8 +47,8 @@ export default function SingleDoctorFeedback({ feedback }: { feedback: feedBack 
                 className='w-25 h-25 rounded-full border-2 border-blue-600 mb-1'
             />
             </Link>
-            <h3 className='text-3xl text-blue-600 mb-1' > {owner?.doctorName} </h3>
-            <p className='text-2xl '>  {feedback.feedback}  </p>
+            <h3 className='text-2xl text-center text-blue-600 ' > {owner?.doctorName} </h3>
+            <p className='text-xl '>  {feedback.feedback}  </p>
             <div>
 {
     feedback?.feedback_rate && Array.from({ length: feedback.feedback_rate }).map((_, i) => (

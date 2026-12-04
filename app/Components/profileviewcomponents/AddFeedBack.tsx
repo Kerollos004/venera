@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
 import React, { Dispatch, SetStateAction, useEffect, useState } from 'react'
@@ -43,12 +44,79 @@ export default function AddFeedBack({ opened, setOPened, id }: { opened: boolean
         }
     }, [id])
     
+    // دالة إرسال إشعار التقييم للطبيب صاحب البروفايل
+const sendFeedbackNotification = async () => {
+        try {
+            if (!id || !newFeedBack.feedback_owner) return;
+
+            if (id === newFeedBack.feedback_owner) return;
+
+            // 1. نبحث الأول هل الـ id ده دكتور ولا عيادة؟
+            let targetUserId = id;
+            let targetUrl = `/profile/${id}`;
+
+            // نجرب نبحث في جدول الدكاترة (users)
+            const { data: doctorData } = await supabase
+                .from("users")
+                .select("id, doctorName")
+                .eq("id", id)
+                .maybeSingle();
+
+            if (!doctorData) {
+                // لو مش دكتور، يبقى غالباً ID عيادة! نروح نجيب صاحب العيادة من جدول الـ clinics
+                const { data: clinicData } = await supabase
+                    .from("clinics")
+                    .select("clinic_owner, clinic_name") // تأكد من اسم عمود صاحب العيادة عندك (clinic_owner أو user_id أو post_doctor)
+                    .eq("id", id)
+                    .maybeSingle();
+
+                if (clinicData && (clinicData.clinic_owner || (clinicData as any).user_id)) {
+                    targetUserId = clinicData.clinic_owner || (clinicData as any).user_id;
+                    targetUrl = `/clinics/${id}`; // أو مسار عرض تفاصيل العيادة عندك
+                }
+            }
+
+            if (!targetUserId) return;
+
+            // 2. جلب اسم الطبيب اللي عمل التقييم
+            const { data: senderData } = await supabase
+                .from("users")
+                .select("doctorName")
+                .eq("id", newFeedBack.feedback_owner)
+                .maybeSingle();
+
+            const senderName = senderData?.doctorName || "أحد الأطباء";
+            const rateValue = newFeedBack.feedback_rate || 0;
+
+            // 3. إرسال الإشعار بالشكل السليم سواء لدكتور أو لصاحب عيادة
+            const { error } = await supabase.from("notifications").insert([{
+                user_id: targetUserId, // هتروح لصاحب البروفايل أو لصاحب العيادة الصح
+                post_id: null,
+                title: "تقييم جديد ⭐",
+                body: `قام ${senderName} بتقييمك بـ ${rateValue} نجوم`,
+                url: targetUrl,
+                type: "feedback",
+                is_read: false
+            }]);
+
+            if (error) {
+                console.error("🔥 Error sending feedback notification:", error.message);
+            }
+        } catch (err) {
+            console.error("Unexpected error in feedback notification:", err);
+        }
+    };
+
     const handleAddFeedBack = async () => {
         const { error, data } = await supabase.from("feedbacks").insert([newFeedBack])
         if (error) {
             console.log("error in adding feedbacks", error?.message)
         } else {
             console.log("Feedback added successfully", data)
+            
+            // إرسال الإشعار بعد نجاح إضافة التقييم
+            await sendFeedbackNotification()
+
             setNewFeedBack({ feedback: '', feedback_rate: 0, feedback_doctor: id, feedback_owner: newFeedBack.feedback_owner })
             setClickedStars(0)
             setOPened(false)

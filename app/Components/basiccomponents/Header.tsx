@@ -1,21 +1,19 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { Icon, MoonFill , BrightnessHighFill, Search } from 'react-bootstrap-icons'
-import { useOpenSearchDoctorsContext, useThemeContext } from '../assets/contexts'
+import { useEffect, useState, useRef } from 'react'
+import { Icon, MoonFill, BrightnessHighFill, Search, Plus, ChevronDown } from 'react-bootstrap-icons'
+import { useOpenAddClinicContext, useOpenSearchDoctorsContext, useThemeContext } from '../assets/contexts'
 import { useTranslation } from 'react-i18next';
 import "../../reacti18"
 import logo from "../../../public/images/Gemini_Generated_Image_d2y7e3d2y7e3d2y7.png"
+import clinicImage from "../../../public/images/images (9).png"
 import Image from 'next/image'
 import { motion } from 'motion/react'
-import { ChevronDown } from 'react-bootstrap-icons'
 import { supabase } from '../assets/supabase-client'
 import { Session } from '@supabase/supabase-js'
-import { ProfileType } from '../assets/assets'
+import { ClinicType, ProfileType } from '../assets/assets'
 import subImg from "../../../public/images/doc-removebg-preview.png"
-
-
 
 export default function Header() {
     const [active, setActive] = useState<boolean>(false)
@@ -26,27 +24,37 @@ export default function Header() {
     const [opened, setOpened] = useState<boolean>(false)
     const { t, i18n } = useTranslation();
     const [session, setSession] = useState<Session | null>(null)
-    const [user, setUser] = useState<ProfileType|null>(null)
-    const {setOpenSearchDoctors} = useOpenSearchDoctorsContext()
+    const [user, setUser] = useState<ProfileType | null>(null)
+    const [doctorClinics, setDoctorClinics] = useState<ClinicType[]>([])
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+    const dropdownRef = useRef<HTMLDivElement>(null)
 
+    const { setOpenSearchDoctors } = useOpenSearchDoctorsContext()
+    const { setOpenAddClinic } = useOpenAddClinicContext()
 
-    const getSession = async () => {
-        const { data } = await supabase.auth.getSession()
-        if (data?.session) {
-            setSession(data.session)
+    const isAr = i18n.language === 'ar'
+
+    // إغلاق القائمة المنسدلة عند الضغط خارجها
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false)
+            }
         }
-    }
-    
-const fetchUserData = async () => {
-        const { data: authUser, error: authError } = await supabase.auth.getUser()
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => document.removeEventListener("mousedown", handleClickOutside)
+    }, [])
 
-    const userId = authUser?.user?.id
-        if (authError || !userId ) {
+    const fetchUserData = async () => {
+        const { data: authUser, error: authError } = await supabase.auth.getUser()
+        const userId = authUser?.user?.id
+
+        if (authError || !userId) {
             setUser(null)
             return
         }
-    if (userId) {
-            const { data, error } = await supabase
+
+        const { data, error } = await supabase
             .from("users")
             .select("*")
             .eq("id", userId)
@@ -54,27 +62,34 @@ const fetchUserData = async () => {
 
         if (error) {
             console.log("error in getting user data", error.message)
+            setUser(null)
             return
         }
 
         if (data) {
-            setUser(data) 
+            setUser(data)
+
+            const { data: clinics, error: clinicError } = await supabase
+                .from("clinics")
+                .select("*")
+                .eq("clinic_owner", data.id)
+
+            if (!clinicError && clinics) {
+                setDoctorClinics(clinics)
+            }
         } else {
-            setUser(null) // لو السجل مش موجود في جدول users
-        }
+            setUser(null)
         }
     }
-    
-    useEffect(() => {
-        getSession()
-        fetchUserData()
 
+    useEffect(() => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
             setSession(currentSession)
             if (currentSession?.user) {
                 fetchUserData()
             } else {
                 setUser(null)
+                setDoctorClinics([])
             }
         })
 
@@ -83,14 +98,10 @@ const fetchUserData = async () => {
         }
     }, [])
 
-    const handleScroll = () => {
-        if (window.scrollY > 50) {
-            setActive(true)
-        } else {
-            setActive(false)
-        }
-    }
     useEffect(() => {
+        const handleScroll = () => {
+            setActive(window.scrollY > 50)
+        }
         window.addEventListener("scroll", handleScroll)
         return () => {
             window.removeEventListener("scroll", handleScroll)
@@ -120,8 +131,7 @@ const fetchUserData = async () => {
             setModeIcon(BrightnessHighFill)
             document.body.classList.add("dark-mode")
             document.body.classList.remove("light-mode")
-        }
-        else {
+        } else {
             setMode("light")
             setModeIcon(MoonFill)
             document.body.classList.add("light-mode")
@@ -135,133 +145,158 @@ const fetchUserData = async () => {
     };
 
     useEffect(() => {
-        const dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
-        document.documentElement.dir = dir;
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
         document.documentElement.lang = i18n.language;
-    }, [i18n.language]);
-
-
+    }, [i18n.language, isAr]);
 
     return (
         <motion.header
-        className={`w-full hidden md:flex items-center justify-between h-18 px-3.5 md:px-10 fixed top-0 left-0 z-40 transition-all duration-300
-        ${mode === "light" ? "text-black" : "text-white"} 
-        ${active 
-        ? (mode === "light" 
-            ? "bg-white/70  backdrop-blur-md " 
-            : "bg-[rgba(29,35,52,0.7)]  backdrop-blur-md ") 
-        : "bg-transparent"
-                }`}
+            className={`w-full hidden md:flex items-center justify-between h-18 px-3.5 md:px-10 fixed top-0 left-0 z-40 transition-all duration-300
+            ${mode === "light" ? "text-black" : "text-white"} 
+            ${active
+                ? (mode === "light" ? "bg-white/70 backdrop-blur-md" : "bg-[rgba(29,35,52,0.7)] backdrop-blur-md")
+                : "bg-transparent"
+            }`}
             initial={{ y: -200, opacity: 0 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
-            viewport={{once:true}}
+            viewport={{ once: true }}
         >
             <Image
                 src={logo}
-                alt='img'
+                alt='logo'
                 width={100}
                 height={100}
                 className='rounded-full'
             />
             <nav>
-                <ul className={`${activeMenu ? "active" : ""}  ${mode==="light"?"":"dark-mode"} flex items-center gap-4`}>
+                <ul className={`${activeMenu ? "active" : ""} ${mode === "light" ? "" : "dark-mode"} flex items-center gap-4`}>
                     <li>
-                        <Link onClick={()=>{
-                            setActiveMenu(false)
-                            setActiveIcon(false)
-                        }
-                    } className='capitalize hover:text-blue-600 text-[18px] ' href={"/"}> {t("navbar.home")} </Link>
+                        <Link onClick={() => { setActiveMenu(false); setActiveIcon(false); }} className='capitalize hover:text-blue-600 text-[18px]' href={"/"}> {t("navbar.home")} </Link>
                     </li>
                     <li>
-                        <Link onClick={()=>{
-                            setActiveMenu(false)
-                            setActiveIcon(false)
-                        }
-                    } className='capitalize hover:text-blue-600 text-[18px] ' href={"/feed"}> {t("navbar.community")} </Link>
+                        <Link onClick={() => { setActiveMenu(false); setActiveIcon(false); }} className='capitalize hover:text-blue-600 text-[18px]' href={"/feed"}> {t("navbar.community")} </Link>
                     </li>
                     <li>
-                        <Link onClick={()=>{
-                            setActiveMenu(false)
-                            setActiveIcon(false)
-                        }
-                    } className='capitalize hover:text-blue-600 text-[18px] ' href={"/pricing"}> {t("navbar.pricing")} </Link>
+                        <Link onClick={() => { setActiveMenu(false); setActiveIcon(false); }} className='capitalize hover:text-blue-600 text-[18px]' href={"/pricing"}> {t("navbar.pricing")} </Link>
                     </li>
                     <li>
-{
-    // لازم نتأكد إن الـ session موجودة وكمان الـ user و الـ id بتاعه مش undefined
-    session?.user && user?.id ? (
-        user?.doctorType === "dentist" ? (
-            <Link href={`/doctors/${user.id}`}>
-                <Image
-                    src={user?.doctorImage ? user.doctorImage : subImg}
-                    alt='img'
-                    width={100}
-                    loading='lazy'
-                    height={100}
-                    className='w-15 h-15 border-2 border-blue-600 rounded-full cursor-pointer'
-                />
-            </Link>
-            ) : (
-            <Link href={`/visitors/${user?.id}`}>
-                <Image
-                src={user?.doctorImage ? user.doctorImage : subImg}
-                alt='img'
-                loading='lazy'
-                width={100}
-                height={100}
-                className='w-15 h-15 border-2 object-cover border-blue-600 rounded-full'
-            />
-            </Link>
-        )
-    ) : (
-        <Link href={"/login"} className='px-5 py-2 rounded-3xl text-xl bg-blue-600 hover:bg-blue-800'>
-            {t("navbar.login")}
-        </Link>
-    )
-}
-</li>
-
+                        {
+                            session?.user && user?.id ? (
+                                <Link href={user?.doctorType === "dentist" ? `/doctors/${user.id}` : `/visitors/${user.id}`}>
+                                    <Image
+                                        src={user?.doctorImage ? user.doctorImage : subImg}
+                                        alt='profile'
+                                        width={100}
+                                        height={100}
+                                        loading='lazy'
+                                        className='w-15 h-15 border-2 border-blue-600 rounded-full cursor-pointer object-cover'
+                                    />
+                                </Link>
+                            ) : (
+                                <Link href={"/login"} className='px-5 py-2 rounded-3xl text-xl bg-blue-600 hover:bg-blue-800 text-white'>
+                                    {t("navbar.login")}
+                                </Link>
+                            )
+                        }
+                    </li>
                 </ul>
             </nav>
-            <ul className='flex items-center gap-2.5'>
-                <li>
 
+            <ul className='flex items-center gap-2.5'>
+                {/* قائمة اختيار اللغة */}
+                <li>
                     <div className='relative'>
-                        <div onClick={() => { setOpened(!opened) }} className="flex items-center gap-2.5 py-2 px-3 text-[18px] rounded-3xl bg-blue-600">
-                            <span className='text-white' > {i18n.language} </span>
-                            <ChevronDown className={` ${opened?'rotate-360 ':'rotate-180'} text-white ` } />
+                        <div onClick={() => { setOpened(!opened) }} className="flex items-center gap-2.5 py-2 px-3 text-[18px] rounded-3xl bg-blue-600 cursor-pointer">
+                            <span className='text-white'> {i18n.language} </span>
+                            <ChevronDown className={`${opened ? 'rotate-360' : 'rotate-180'} text-white transition-transform`} />
                         </div>
-                        <div className= { ` ${opened?"opacity-100 pointer-events-auto ":"opacity-0 pointer-events-none"} absolute top-full w-28 mt-1.5 rounded-3xl flex flex-col   -left-4 p-2 bg-blue-600 `}>
-                            <button onClick={() => {
-                                setOpened(false)
-                                toggleLanguage("en")
-                            }} className='w-full p-2 rounded-2xl mb-1.5 hover:bg-blue-500 text-white' >en</button>
-                            <button onClick={() => {
-                                setOpened(false)
-                                toggleLanguage("ar")
-                            }} className='w-full p-2 rounded-2xl mb-1.5 hover:bg-blue-500 text-white' >ar</button>
+                        <div className={`absolute top-full w-28 mt-1.5 rounded-3xl flex flex-col -start-4 p-2 bg-blue-600 transition-all duration-200 ${
+                            opened ? "opacity-100 pointer-events-auto scale-100" : "opacity-0 pointer-events-none scale-95"
+                        }`}>
+                            <button onClick={() => toggleLanguage("en")} className='w-full p-2 rounded-2xl mb-1.5 hover:bg-blue-500 text-white cursor-pointer'>en</button>
+                            <button onClick={() => toggleLanguage("ar")} className='w-full p-2 rounded-2xl mb-1.5 hover:bg-blue-500 text-white cursor-pointer'>ar</button>
                         </div>
                     </div>
                 </li>
-                <li> <ModeIcon onClick={handleMode} className='text-2xl hover:text-blue-600' /> </li>
+
+                {/* زر إضافة عيادة أو قائمة عياداتي - يظهر حصرياً للدكاترة فقط */}
+                {user?.doctorType === "dentist" && (
+                    <li>
+                        {doctorClinics.length > 0 ? (
+                            <div className="relative" ref={dropdownRef}>
+                                <button
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                    className='flex justify-center items-center gap-2 px-4 py-2.5 rounded-3xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-all shadow-md cursor-pointer'
+                                >
+                                    <span>{t("navbar.my_clinics")} </span>
+                                    <ChevronDown className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                </button>
+
+                                <div className={`absolute end-0 mt-2 w-60 rounded-2xl shadow-2xl border p-2 z-50 backdrop-blur-md transition-all duration-200 ease-out ${
+                                    isAr ? "origin-top-left" : "origin-top-right"
+                                } ${
+                                    isDropdownOpen
+                                        ? "opacity-100 scale-100 pointer-events-auto"
+                                        : "opacity-0 scale-95 pointer-events-none"
+                                } ${
+                                    mode === "light" ? "bg-white/95 border-gray-200 text-black" : "bg-[#1e293b]/95 border-slate-700 text-white"
+                                }`}>
+                                    <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto">
+                                        {doctorClinics.map(clinic => (
+                                            <Link
+                                                key={clinic.id}
+                                                href={`/clinics/${clinic.id}`}
+                                                onClick={() => setIsDropdownOpen(false)}
+                                                className={`flex items-center gap-3 p-2 rounded-xl transition-colors ${
+                                                    mode === "light" ? "hover:bg-gray-100" : "hover:bg-slate-700/50"
+                                                }`}
+                                            >
+                                                <Image
+                                                    alt="clinic"
+                                                    width={40}
+                                                    height={40}
+                                                    loading='lazy'
+                                                    className='w-10 h-10 rounded-full object-cover border border-blue-500/30'
+                                                    src={clinic?.clinic_image ? clinic?.clinic_image : clinicImage}
+                                                />
+                                                <h3 className='text-sm font-semibold truncate'> {clinic?.clinic_name} </h3>
+                                            </Link>
+                                        ))}
+                                    </div>
+
+                                    <button
+                                        onClick={() => {
+                                            setIsDropdownOpen(false)
+                                            setOpenAddClinic(true)
+                                        }}
+                                        className='w-full mt-2 pt-2 border-t border-gray-500/20 flex items-center justify-center gap-1 text-sm font-bold text-blue-500 hover:text-blue-600 py-1 cursor-pointer'
+                                    >
+                                        {t("navbar.add_clinic")} <Plus />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <button
+                                onClick={() => setOpenAddClinic(true)}
+                                className='flex justify-center items-center gap-1 px-4 py-2.5 rounded-3xl bg-blue-600 hover:bg-blue-800 text-white cursor-pointer'
+                            >
+                                {t("navbar.add_clinic")} <Plus />
+                            </button>
+                        )}
+                    </li>
+                )}
+
+                {/* زر تغيير الثيم */}
+                <li> <ModeIcon onClick={handleMode} className='text-2xl hover:text-blue-600 cursor-pointer' /> </li>
+
+                {/* زر البحث */}
                 <li>
-                    <div onClick={() => {
-                        setActiveMenu(!activeMenu)
-                        setActiveIcon(!activeIcon)
-                    }} className='menu-btn block md:hidden lg:hidden w-8 h-8 relative'>
-                        <div className={` ${mode==="light"?"bg-black":"bg-white"}  ${activeIcon?" w-full top-1/2 -translate-y-1/2 rotate-45 ":" w-full top-1/4 -translate-y-1/2"}  absolute  left-0     h-0.5  `}  ></div>
-                        <div className={` ${mode==="light"?"bg-black":"bg-white"}  ${activeIcon?" w-full  top-1/2 -translate-y-1/2 opacity-0 ":" w-1/2 top-1/2 -translate-y-1/2 opacity-100"}  absolute  left-0    h-0.5   `} ></div>
-                        <div className={` ${mode==="light"?"bg-black":"bg-white"}  ${activeIcon?" w-full top-1/2 -translate-y-1/2 -rotate-45 ":"  w-1/4 top-3/4 -translate-y-1/2"}  absolute  left-0    h-0.5   `} ></div>
-                    </div>
-                </li>
-                <li>
-                    <button onClick={()=>{setOpenSearchDoctors(true)}}>
-                    <Search  />
+                    <button onClick={() => setOpenSearchDoctors(true)} className='cursor-pointer hover:text-blue-600 text-xl'>
+                        <Search />
                     </button>
                 </li>
             </ul>
-
         </motion.header>
     )
 }

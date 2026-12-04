@@ -72,7 +72,45 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         handleDisplayPostComments()
     }, [])
 
-    const handleAddLikeOwner = async () => {
+    // دالة إرسال الإشعار لصاحب البوست عند الإعجاب
+    const sendNotification = async () => {
+        try {
+            if (!currentCase?.id) return;
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+
+            const postOwnerId = currentCase?.user_id;
+            // لو صاحب البوست هو نفس الشخص اللي عمل لايك، مبعتش إشعار
+            if (!postOwnerId || postOwnerId === user.id) return;
+
+            // جلب اسم الطبيب اللي عمل لايك
+            const { data: senderData } = await supabase
+                .from("users")
+                .select("doctorName")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            const senderName = senderData?.doctorName || "أحد الأطباء";
+
+            const { error } = await supabase.from("notifications").insert([{
+                user_id: postOwnerId,
+                post_id: currentCase.id,
+                title: "إعجاب جديد ❤️",
+                body: `قام ${senderName} بالإعجاب بمنشورك "${currentCase.name || 'الخاص بك'}"`,
+                url: `/feed`,
+                type: "like",
+                is_read: false
+            }]);
+
+            if (error) {
+                console.error("🔥 Error sending single post notification:", error.message);
+            }
+        } catch (err) {
+            console.error("Unexpected error in single post notification:", err);
+        }
+    };
+
+    const handleAddLikeOwner = async (willBeLiked: boolean) => {
         const { data: owner, error: authErr } = await supabase.auth.getUser()
         if (authErr) {
             console.log("error in getting user", authErr.message)
@@ -80,38 +118,18 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         }
         const ownerId = owner?.user?.id
         const oldLovers: string[] = currentCase?.post_likers ? currentCase?.post_likers : []
-        const updatedLovers: string[] = [...oldLovers, ownerId]
-        if (!heart) {
-            const { error: updateErr } = await supabase.from("posts").update({ post_likers: updatedLovers }).eq("id", currentCase?.id)
-            if (updateErr) {
-                console.log("error in adding like owner", updateErr.message);
-            }
+        
+        let updatedLovers: string[];
+        if (willBeLiked) {
+            updatedLovers = Array.from(new Set([...oldLovers, ownerId]));
         } else {
-            const updatedLoverDelete = updatedLovers.filter(id => id !== ownerId)
-            if (updatedLoverDelete) {
-                const { error: updateErr } = await supabase.from("posts").update({ post_likers: updatedLoverDelete }).eq("id", currentCase?.id)
-                if (updateErr) {
-                    console.log("error in removing like owner", updateErr.message);
-                }
-            }
+            updatedLovers = oldLovers.filter(id => id !== ownerId);
         }
-    }
 
-    const handleReact = async () => {
-        setHeart(!heart);
-        const newCount = !heart ? reacts + 1 : reacts - 1 
-        setReacts(newCount);
-        await addLikesToDb(newCount);
-        await handleAddLikeOwner()
-    }
-
-    const handleDoubleReact = async () => {
-        if (heart) return; 
-        setHeart(true);
-        const newCount = reacts + 1;
-        setReacts(newCount);
-        await addLikesToDb(newCount);
-        await handleAddLikeOwner()
+        const { error: updateErr } = await supabase.from("posts").update({ post_likers: updatedLovers }).eq("id", currentCase?.id)
+        if (updateErr) {
+            console.log("error in updating like owner", updateErr.message);
+        }
     }
 
     const addLikesToDb = async (count: number) => {
@@ -125,8 +143,31 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         }
     }
 
+    const handleReact = async () => {
+        const willBeLiked = !heart;
+        setHeart(willBeLiked);
+        const newCount = willBeLiked ? reacts + 1 : reacts - 1; 
+        setReacts(newCount);
+        await addLikesToDb(newCount);
+        await handleAddLikeOwner(willBeLiked);
+
+        if (willBeLiked) {
+            await sendNotification();
+        }
+    }
+
+    const handleDoubleReact = async () => {
+        if (heart) return; 
+        setHeart(true);
+        const newCount = reacts + 1;
+        setReacts(newCount);
+        await addLikesToDb(newCount);
+        await handleAddLikeOwner(true);
+        await sendNotification();
+    }
+
     // منطق العرض للصور (عرض أول صورتين لو أكتر من 2، والكارت التالت جنبهم)
-    const hasMoreImages = caseImages.length > 3;
+    const hasMoreImages = caseImages.length > 2;
     const displayedImages = hasMoreImages ? caseImages.slice(0, 2) : caseImages;
     const extraImagesCount = caseImages.length - 2;
 
@@ -149,28 +190,36 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                 ) : ""}
             </div>
 
-            {/* عرض الصور المتعددة بالشكل الجديد (كارت عرض المزيد جنبه في الشبكة بدون مودال) */}
+            {/* عرض الصور المتعددة */}
             {caseImages.length > 0 ? (
                 <div className="relative mt-3">
                     <div className={`grid gap-2 rounded-xl overflow-hidden ${
-                        caseImages.length === 1 ? 'grid-cols-1' :
-                        caseImages.length === 2 ? 'grid-cols-2' :
-                        'grid-cols-2'
+                        caseImages.length < 2 ? 'grid-cols-1' : 'grid-cols-2'
                     }`}>
                         {displayedImages.map((imgUrl, index) => (
                             <div 
                                 key={index} 
+                                onClick={() => {
+                                    if (caseImages.length >= 2) {
+                                        setOpenGallery(true)
+                                        setSelectedPost(currentCase?.id ? currentCase?.id : "")
+                                    }
+                                }}
                                 className={`relative w-full overflow-hidden bg-slate-800 rounded-lg ${
-                                    caseImages.length === 1 ? 'h-96' : 'h-48'
+                                    caseImages.length >= 2 ? 'cursor-pointer' : 'cursor-default'
+                                } ${
+                                    caseImages.length < 2 ? 'h-96' : 'h-48'
                                 }`}
                             >
                                 <Image
-                                    onDoubleClick={handleDoubleReact}
+                                    onDoubleClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDoubleReact();
+                                    }}
                                     src={imgUrl}
                                     alt={`case image ${index}`}
                                     fill
                                     draggable={false}
-                                    className='cursor-pointer  hover:scale-105 transition duration-300'
                                     loading='lazy'
                                 />
                             </div>
@@ -181,7 +230,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                             <div 
                                 onClick={() => {
                                     setOpenGallery(true)
-                                    setSelectedPost(currentCase?.id ? currentCase?.id:"")
+                                    setSelectedPost(currentCase?.id ? currentCase?.id : "")
                                 }}
                                 className="relative w-full h-48 overflow-hidden rounded-lg bg-slate-900 border-2 border-slate-700 cursor-pointer flex flex-col items-center justify-center text-white transition hover:border-blue-500 group"
                             >
@@ -190,7 +239,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                                         src={caseImages[2]}
                                         alt="extra background"
                                         fill
-                                        className=" group-hover:scale-105 "
+                                        className="group-hover:scale-105 object-cover"
                                     />
                                 </div>
                                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">

@@ -1,5 +1,3 @@
-
-
 "use client"; 
 
 import React, { useState, useEffect } from 'react';
@@ -14,10 +12,13 @@ import { useSelectedCommentContext, useThemeContext } from "../assets/contexts";
 import Comment from "./Comment";
 import { CommentType } from "../assets/assets";
 import { supabase } from '../assets/supabase-client';
+import { useTranslation } from 'react-i18next';
+import "../../reacti18";
 
 export default function PostComments({ postId }: { postId: string }) {
     const { selectedComment, setSelectedComment } = useSelectedCommentContext();
     const { mode } = useThemeContext();
+    const { t } = useTranslation();
 
     const [comments, setComments] = useState<CommentType[]>([]);
     const [loading, setLoading] = useState(false);
@@ -64,16 +65,16 @@ export default function PostComments({ postId }: { postId: string }) {
                 </div>
                 <DrawerHeader>
                     <DrawerTitle className="mb-2.5 capitalize text-center text-3xl text-blue-600">
-                        all comments
+                        {t('comments.all_comments')}
                     </DrawerTitle>
                 </DrawerHeader>
                 <div className="p-4 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {loading ? (
-                        <p className="text-center text-blue-400 capitalize">Loading comments...</p>
+                        <p className="text-center text-blue-400 capitalize">{t('comments.loading')}</p>
                     ) : comments.length > 0 ? (
                         commentsMap
                     ) : (
-                        <p className="text-center text-gray-400 capitalize">no comments yet</p>
+                        <p className="text-center text-gray-400 capitalize">{t('comments.no_comments')}</p>
                     )}
                 </div>
             </DrawerContent>

@@ -16,7 +16,7 @@ export default function DasboardStats({ profile , comments }: {profile:ProfileTy
                     <h3 className=' capitalize text-2xl'> {t('dashboard.allPosts')} </h3>
                     <PostcardFill className='text-2xl' />
                 </div>
-                <span className='text-3xl text-blue-600'> {profile?.doctorPosts?.length} </span>
+                <span className='text-3xl text-blue-600'> {profile?.doctorPosts?.length  } </span>
             </article>
 
             <article className={` p-3 rounded-3xl  ${mode==="light"?"bg-gray-300 text-black" : "text-white bg-[#1e293b]"} `}>
