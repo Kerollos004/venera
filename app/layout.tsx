@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/images/Gemini_Generated_Image_d2y7e3d2y7e3d2y7.png",
+    shortcut: "/images/Gemini_Generated_Image_d2y7e3d2y7e3d2y7.png",
     apple: "/images/Gemini_Generated_Image_d2y7e3d2y7e3d2y7.png",
   },
   openGraph: {

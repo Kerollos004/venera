@@ -111,9 +111,8 @@ export default function MobMenu() {
                             alt='img'
                             width={22}
                             height={22}
-                            className='w-5 h-5 object-cover border border-blue-600 rounded-full cursor-pointer'
+                            className='w-10 h-10 border border-blue-600 rounded-full cursor-pointer'
                         />
-                        <span>{t("navbar.profile") || "الملف"}</span>
                     </Link>
                 ) : (
                     <Link href={"/login"} className='flex flex-col items-center justify-center p-1 text-xs font-semibold gap-0.5 hover:text-blue-600 transition'>
