@@ -185,33 +185,45 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
     return (
         <>
             <article className={`${mode === "light" ? "bg-white text-black" : "bg-[#102034] text-white"} p-3 rounded-2xl mb-5 shadow-md border ${mode === "light" ? "border-gray-200" : "border-gray-700"}`}>
-                <div className="flex mb-4 gap-3.5 items-center">
-                    <div className="relative w-16 h-16 shrink-0">
+<div className="flex mb-4 gap-3.5 items-center">
+                    {/* صورة العيادة كـ Link */}
+                    <Link href={`/clinics/${clinic?.id}`} className="relative w-16 h-16  block group">
                         <Image
                             src={clinic?.clinic_image ? clinic.clinic_image : subClinic}
                             alt='clinic'
                             width={64}
                             height={64}
-                            className='w-full h-full border-2 border-blue-600 rounded-full object-cover shadow-md'
+                            className='w-full h-full border-2 border-blue-600 rounded-full '
                         />
-                        <Link href={doctorId ? `/profile/${doctorId}` : "#"} className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full border-2 border-blue-600 overflow-hidden bg-white shadow-sm block hover:scale-110 transition-transform">
-                            <Image
-                                src={doctorInfo.image ? doctorInfo.image : subImg} 
-                                alt='doctor'
-                                width={28}
-                                height={28}
-                                className='w-full h-full object-cover'
-                            />
-                        </Link>
-                    </div>
+                        <div 
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                // للذهاب لبروفايل الدكتور مباشرة لو احتجت
+                            }}
+                        >
+                            {/* صورة مصغرة للدكتور */}
+                            <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full border-2 border-blue-600 overflow-hidden bg-white ">
+                                <Image
+                                    src={doctorInfo.image ? doctorInfo.image : subImg} 
+                                    alt='doctor'
+                                    width={28}
+                                    height={28}
+                                    className='w-full h-full object-cover'
+                                />
+                            </span>
+                        </div>
+                    </Link>
 
                     <div>
-                        <h3 className='text-blue-600 text-xl font-bold tracking-tight'> 
-                            {clinic?.clinic_name || "Clinic Name"} 
-                        </h3>
+                        {/* اسم العيادة كـ Link يفتح اكونت/صفحة العيادة */}
+                        <Link href={`/clinics/${clinic?.id}`}>
+                            <h3 className='text-blue-600 text-xl font-bold '> 
+                                {clinic?.clinic_name || "Clinic Name"} 
+                            </h3>
+                        </Link>
                         <p className={`text-xs font-medium ${mode === "light" ? "text-gray-600" : "text-gray-400"}`}>
                             {t("clinics.clinic_post.by")}{" "}
-                            <Link href={doctorId ? `/profile/${doctorId}` : "#"} className="hover:underline font-bold text-blue-500">
+                            <Link href={doctorId ? `/doctors/${doctorId}` : "#"} className=" font-bold text-blue-500">
                                 {doctorInfo.name ? `Dr. ${doctorInfo.name}` : t("clinics.clinic_post.official_doctor")}
                             </Link>
                         </p>
@@ -264,7 +276,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
                                         alt={`case image ${index}`}
                                         fill
                                         draggable={false}
-                                        className='object-cover'
+                                        className=''
                                         loading='lazy'
                                     />
                                 </div>
@@ -283,7 +295,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
                                             src={caseImages[2]}
                                             alt="extra background"
                                             fill
-                                            className="group-hover:scale-105 object-cover"
+                                            className=""
                                         />
                                     </div>
                                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
