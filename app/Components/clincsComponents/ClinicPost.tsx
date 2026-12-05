@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
@@ -59,6 +60,11 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
     const caseImages: string[] = post?.images && post.images.length > 0 
         ? post.images 
         : (post as any)?.image ? [(post as any).image] : [];
+
+    // حماية ضد البوستات الفاضية تماماً
+    if (!post?.name && !post?.description && caseImages.length === 0) {
+        return null;
+    }
 
     const checkUserLikeStatus = async () => {
         const { data: owner, error: authErr } = await supabase.auth.getUser()
@@ -185,24 +191,19 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
     return (
         <>
             <article className={`${mode === "light" ? "bg-white text-black" : "bg-[#102034] text-white"} p-3 rounded-2xl mb-5 shadow-md border ${mode === "light" ? "border-gray-200" : "border-gray-700"}`}>
-<div className="flex mb-4 gap-3.5 items-center">
+                <div className="flex mb-4 gap-3.5 items-center">
                     {/* صورة العيادة كـ Link */}
-                    <Link href={`/clinics/${clinic?.id}`} className="relative w-16 h-16  block group">
+                    <Link href={`/clinics/${clinic?.id}`} className="relative w-16 h-16 block group">
                         <Image
                             src={clinic?.clinic_image ? clinic.clinic_image : subClinic}
                             alt='clinic'
                             width={64}
                             height={64}
-                            className='w-full h-full border-2 border-blue-600 rounded-full '
+                            className='w-full h-full border-2 border-blue-600 rounded-full object-cover'
                         />
-                        <div 
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                // للذهاب لبروفايل الدكتور مباشرة لو احتجت
-                            }}
-                        >
+                        <div>
                             {/* صورة مصغرة للدكتور */}
-                            <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full border-2 border-blue-600 overflow-hidden bg-white ">
+                            <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full border-2 border-blue-600 overflow-hidden bg-white">
                                 <Image
                                     src={doctorInfo.image ? doctorInfo.image : subImg} 
                                     alt='doctor'
@@ -217,35 +218,37 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
                     <div>
                         {/* اسم العيادة كـ Link يفتح اكونت/صفحة العيادة */}
                         <Link href={`/clinics/${clinic?.id}`}>
-                            <h3 className='text-blue-600 text-xl font-bold '> 
+                            <h3 className='text-blue-600 text-xl font-bold hover:underline'> 
                                 {clinic?.clinic_name || "Clinic Name"} 
                             </h3>
                         </Link>
                         <p className={`text-xs font-medium ${mode === "light" ? "text-gray-600" : "text-gray-400"}`}>
                             {t("clinics.clinic_post.by")}{" "}
-                            <Link href={doctorId ? `/doctors/${doctorId}` : "#"} className=" font-bold text-blue-500">
+                            <Link href={doctorId ? `/doctors/${doctorId}` : "#"} className="font-bold text-blue-500 hover:underline">
                                 {doctorInfo.name ? `Dr. ${doctorInfo.name}` : t("clinics.clinic_post.official_doctor")}
                             </Link>
                         </p>
                     </div>
                 </div>
 
-                <div className="px-1 mb-3">
-                    <h3 className='mb-2 text-xl font-semibold'> {post?.name} </h3>
-                    {post?.description ? (
-                        <p className="text-sm leading-relaxed">
-                            {more ? post.description : `${post.description?.substring(0, limit)}`}
-                            {post.description?.length > limit && (
-                                <span
-                                    onClick={() => setMore(!more)}
-                                    className="text-blue-600 cursor-pointer font-bold ml-2 hover:underline"
-                                >
-                                    {more ? t("clinics.clinic_post.see_less") : t("clinics.clinic_post.see_more")}
-                                </span>
-                            )}
-                        </p>
-                    ) : ""}
-                </div>
+                {post?.name && (
+                    <div className="px-1 mb-3">
+                        <h3 className='mb-2 text-xl font-semibold'> {post.name} </h3>
+                        {post?.description ? (
+                            <p className="text-sm leading-relaxed">
+                                {more ? post.description : `${post.description?.substring(0, limit)}`}
+                                {post.description?.length > limit && (
+                                    <span
+                                        onClick={() => setMore(!more)}
+                                        className="text-blue-600 cursor-pointer font-bold ml-2 hover:underline"
+                                    >
+                                        {more ? t("clinics.clinic_post.see_less") : t("clinics.clinic_post.see_more")}
+                                    </span>
+                                )}
+                            </p>
+                        ) : ""}
+                    </div>
+                )}
 
                 {caseImages.length > 0 ? (
                     <div className="relative mt-3">
@@ -276,7 +279,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
                                         alt={`case image ${index}`}
                                         fill
                                         draggable={false}
-                                        className=''
+                                        className='object-cover'
                                         loading='lazy'
                                     />
                                 </div>
@@ -295,7 +298,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType, post:
                                             src={caseImages[2]}
                                             alt="extra background"
                                             fill
-                                            className=""
+                                            className="object-cover"
                                         />
                                     </div>
                                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">

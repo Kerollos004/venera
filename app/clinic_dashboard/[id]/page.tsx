@@ -5,6 +5,7 @@ import ClinicDashboardDoctors from '@/app/Components/clincsComponents/ClinicDash
 import DashboardClinicQRCode from '@/app/Components/clincsComponents/ClinicQrCode';
 import ClinicDashboardStats from '@/app/Components/clincsComponents/ClinicDashoardStats';
 import ClinicDashboardPosts from '@/app/Components/clincsComponents/ClinicDashboardPosts';
+import UpdateClinic from '@/app/Components/clincsComponents/UpdateClinic';
 
 export default async function ClinicDashboard({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -61,6 +62,7 @@ export default async function ClinicDashboard({ params }: { params: Promise<{ id
 
             <div className="grid mt-3.5 grid-cols-1 md:grid-cols-2 gap-2.5">
                 <DashboardClinicQRCode clinicId={id} />
+                <UpdateClinic clinicId={id} />
             </div>
         </main>
     );

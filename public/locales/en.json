@@ -253,23 +253,31 @@
 },
 
 "clinics": {
-"clinic_dashboard": {
-    "doctors_title": "Clinic Doctors",
-    "loading_doctors": "Loading doctors...",
-    "posts_label": "Posts:",
-    "posts_count": "posts added",
-    "no_doctors": "No doctors assigned to this clinic yet",
-    "posts_title": "Clinic Posts",
-    "no_posts": "No clinic posts found.",
-    "total_likes": "Total Likes",
-    "total_comments": "Total Comments",
-    "delete_success": "Post deleted successfully",
-    "stats": {
-        "all_posts": "All Posts",
-        "all_likes": "All Likes",
-        "all_comments": "All Comments"
-    }
-},
+    "update_clinic": {
+        "update_title": "Update Clinic Profile",
+        "change_image": "Change Clinic Image",
+        "clinic_name_label": "Clinic Name",
+        "save_changes": "Save Changes",
+        "saving": "Saving...",
+        "update_success": "Clinic updated successfully!"
+    },
+    "clinic_dashboard": {
+        "doctors_title": "Clinic Doctors",
+        "loading_doctors": "Loading doctors...",
+        "posts_label": "Posts:",
+        "posts_count": "posts added",
+        "no_doctors": "No doctors assigned to this clinic yet",
+        "posts_title": "Clinic Posts",
+        "no_posts": "No clinic posts found.",
+        "total_likes": "Total Likes",
+        "total_comments": "Total Comments",
+        "delete_success": "Post deleted successfully",
+        "stats": {
+            "all_posts": "All Posts",
+            "all_likes": "All Likes",
+            "all_comments": "All Comments"
+        }
+    },
     "add_clinic": {
         "title": "Add New Clinic / Medical Group",
         "name_label": "Clinic Name",
@@ -331,8 +339,6 @@
         "whatsapp_tooltip": "Contact via WhatsApp",
         "map_tooltip": "View on Google Maps"
     }
-
-
 },
 
 "mob_menu": {
@@ -340,7 +346,7 @@
     "plans_billing": "Plans & Billing",
     "my_clinics": "My Clinics",
     "add_clinic": "Add Clinic",
-    "view_dashboard": "View Clinic Dashboard",
+    "view_dashboard": "View Clinic ",
     "no_clinics": "No clinics assigned yet.",
     "switch_to_english": "Switch to English (En)",
     "switch_to_arabic": "Switch to Arabic (Ar)",

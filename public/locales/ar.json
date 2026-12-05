@@ -247,23 +247,31 @@
 
 
 "clinics": {
-"clinic_dashboard": {
-    "doctors_title": "أطباء العيادة",
-    "loading_doctors": "جاري تحميل الأطباء...",
-    "posts_label": "المنشورات:",
-    "posts_count": "بوست مضاف",
-    "no_doctors": "لا يوجد أطباء معينون لهذه العيادة حتى الآن",
-    "posts_title": "منشورات العيادة",
-    "no_posts": "لم يتم العثور على منشورات للعيادة.",
-    "total_likes": "إجمالي الإعجابات",
-    "total_comments": "إجمالي التعليقات",
-    "delete_success": "تم حذف المنشور بنجاح",
-    "stats": {
-        "all_posts": "جميع المنشورات",
-        "all_likes": "جميع الإعجابات",
-        "all_comments": "جميع التعليقات"
-    }
-},
+    "update_clinic": {
+        "update_title": "تحديث بيانات العيادة",
+        "change_image": "تغيير صورة العيادة",
+        "clinic_name_label": "اسم العيادة",
+        "save_changes": "حفظ التعديلات",
+        "saving": "جاري الحفظ...",
+        "update_success": "تم تحديث بيانات العيادة بنجاح!"
+    },
+    "clinic_dashboard": {
+        "doctors_title": "أطباء العيادة",
+        "loading_doctors": "جاري تحميل الأطباء...",
+        "posts_label": "المنشورات:",
+        "posts_count": "بوست مضاف",
+        "no_doctors": "لا يوجد أطباء معينون لهذه العيادة حتى الآن",
+        "posts_title": "منشورات العيادة",
+        "no_posts": "لم يتم العثور على منشورات للعيادة.",
+        "total_likes": "إجمالي الإعجابات",
+        "total_comments": "إجمالي التعليقات",
+        "delete_success": "تم حذف المنشور بنجاح",
+        "stats": {
+            "all_posts": "جميع المنشورات",
+            "all_likes": "جميع الإعجابات",
+            "all_comments": "جميع التعليقات"
+        }
+    },
     "add_clinic": {
         "title": "إضافة عيادة جديدة / مركز طبي",
         "name_label": "اسم العيادة",
@@ -332,7 +340,7 @@
     "plans_billing": "الباقات والفواتير",
     "my_clinics": "عياداتي",
     "add_clinic": "إضافة عيادة",
-    "view_dashboard": "عرض لوحة تحكم العيادة",
+    "view_dashboard": "عرض حساب  العيادة",
     "no_clinics": "لا توجد عيادات مضافة حتى الآن.",
     "switch_to_english": "التحويل إلى الإنجليزية (En)",
     "switch_to_arabic": "التحويل إلى العربية (Ar)",

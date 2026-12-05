@@ -62,7 +62,6 @@ export default function ClinicDashboardPost({ post }: { post: any }) {
             setActiveDelAlert(true);
             setTimeout(() => {
                 setActiveDelAlert(false);
-                window.navigation.reload()
             }, 1000);
         }
     }
