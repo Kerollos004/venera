@@ -191,18 +191,17 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                             <Speedometer2 size={16} className="text-blue-500" />
                             <span> {t("profile.accountDashboard")} </span>
                         </Link>
+                                            
+{/* لينك إدارة الحجوزات */}
+{/* <Link
+    href={`/doctor_management/${profile?.id}`}
+    onClick={() => setIsDropdownOpen(false)}
+    className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition`}
+>
+    <BuildingGear size={16} className="text-blue-500" />
+    <span> {t("profile.clinicDashboard")} </span>
+</Link> */}
 
-                        {/* لينك إدارة الحجوزات */}
-                        {/* <Link 
-                            href={`/doctor_management/${profile?.id}`}
-                            onClick={() => setIsDropdownOpen(false)}
-                            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
-                                mode === "light" ? "hover:bg-gray-100" : "hover:bg-gray-800"
-                            }`}
-                        >
-                            <BuildingGear size={16} className="text-blue-500" />
-                            <span> {t("profile.clinicDashboard")} </span>
-                        </Link> */}
                     </div>
                 </div>
             )}
