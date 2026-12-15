@@ -12,6 +12,7 @@ import PostComment from '../comments/PostComment'
 import "../../reacti18"
 import { useTranslation } from 'react-i18next'
 import Gallery from '../basiccomponents/Gallery'
+import { triggerPushNotification } from '../assets/assets'
 
 export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const [heart, setHeart] = useState(false)
@@ -72,43 +73,63 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         handleDisplayPostComments()
     }, [])
 
-    // دالة إرسال الإشعار لصاحب البوست عند الإعجاب
-    const sendNotification = async () => {
-        try {
-            if (!currentCase?.id) return;
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return;
+const sendNotification = async () => {
+  try {
+    if (!currentCase?.id) {
+      console.log("❌ مفيش post.id");
+      return;
+    }
 
-            const postOwnerId = currentCase?.user_id;
-            // لو صاحب البوست هو نفس الشخص اللي عمل لايك، مبعتش إشعار
-            if (!postOwnerId || postOwnerId === user.id) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      console.log("❌ المستخدم مش مسجل دخول");
+      return;
+    }
 
-            // جلب اسم الطبيب اللي عمل لايك
-            const { data: senderData } = await supabase
-                .from("users")
-                .select("doctorName")
-                .eq("id", user.id)
-                .maybeSingle();
+    const postOwnerId = currentCase?.user_id;
+    if (!postOwnerId) {
+      console.log("❌ مفيش post.user_id");
+      return;
+    }
 
-            const senderName = senderData?.doctorName || "أحد الأطباء";
+    if (user.id === postOwnerId) return;
 
-            const { error } = await supabase.from("notifications").insert([{
-                user_id: postOwnerId,
-                post_id: currentCase.id,
-                title: "إعجاب جديد ❤️",
-                body: `قام ${senderName} بالإعجاب بمنشورك "${currentCase.name || 'الخاص بك'}"`,
-                url: `/feed`,
-                type: "like",
-                is_read: false
-            }]);
+    const { data: senderData } = await supabase
+      .from("users")
+      .select("doctorName")
+      .eq("id", user.id)
+      .maybeSingle();
 
-            if (error) {
-                console.error("🔥 Error sending single post notification:", error.message);
-            }
-        } catch (err) {
-            console.error("Unexpected error in single post notification:", err);
-        }
-    };
+    const senderName = senderData?.doctorName || "أحد الأطباء";
+    const notifTitle = "إعجاب جديد ❤️";
+    const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${currentCase.name || "الخاص بك"}"`;
+    const notifUrl = "/feed";
+
+    const { error } = await supabase.from("notifications").insert([{
+      user_id: postOwnerId,
+      post_id: currentCase.id,
+      title: notifTitle,
+      body: notifBody,
+      url: notifUrl,
+      type: "like",
+      is_read: false,
+    }]);
+
+    if (error) {
+      console.error("🔥 Supabase Insert Error:", error.message, error.details);
+      return;
+    }
+
+    await triggerPushNotification({
+      userId: postOwnerId,
+      title: notifTitle,
+      message: notifBody,
+      url: notifUrl,
+    });
+  } catch (err) {
+    console.error("Error sending notification:", err);
+  }
+};
 
     const handleAddLikeOwner = async (willBeLiked: boolean) => {
         const { data: owner, error: authErr } = await supabase.auth.getUser()

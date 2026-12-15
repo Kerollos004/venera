@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next'
 import CommentForm from '../comments/CommentForm'
 import PostComment from '../comments/PostComment'
 import Gallery from '../basiccomponents/Gallery'
+import { triggerPushNotification } from '../assets/assets'
+
 
 export default function SingleAchievement({ achievement }: { achievement: postType }) {
     const [heart, setHeart] = useState(false)
@@ -77,27 +79,101 @@ export default function SingleAchievement({ achievement }: { achievement: postTy
         }
     }
 
+    const sendNotification = async () => {
+    try {
+        if (!achievement?.id) {
+            console.log("❌ مفيش achievement.id");
+            return;
+        }
+
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            console.log("❌ المستخدم مش مسجل دخول");
+            return;
+        }
+
+        const achievementOwnerId = achievement?.user_id;
+        if (!achievementOwnerId) {
+            console.log("❌ مفيش achievement.user_id");
+            return;
+        }
+
+        if (user.id === achievementOwnerId) return;
+
+        const { data: senderData } = await supabase
+            .from("users")
+            .select("doctorName")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        const senderName = senderData?.doctorName || "أحد الأطباء";
+        const notifTitle = "إعجاب جديد ❤️";
+        const notifBody = `قام ${senderName} بالإعجاب بإنجازك "${achievement.name || "الخاص بك"}"`;
+        const notifUrl = "/feed";
+
+        const { error } = await supabase.from("notifications").insert([{
+            user_id: achievementOwnerId,
+            post_id: achievement.id,
+            title: notifTitle,
+            body: notifBody,
+            url: notifUrl,
+            type: "like",
+            is_read: false,
+        }]);
+
+        if (error) {
+            console.error("🔥 Supabase Insert Error:", error.message, error.details);
+            return;
+        }
+
+        const pushRes = await fetch("/api/send-push", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                userId: achievementOwnerId,
+                title: notifTitle,
+                message: notifBody,
+                url: notifUrl,
+            }),
+        });
+
+        const pushData = await pushRes.json();
+        if (!pushRes.ok) {
+            console.error("❌ Push API Error:", pushData);
+        }
+    } catch (err) {
+        console.error("Error sending notification:", err);
+    }
+};
+
     const addLikesToDb = async (count: number) => {
         await supabase.from("posts").update({ likes: count }).eq("id", achievement?.id);
     }
 
-    const handleReact = async () => {
-        const newHeartState = !heart;
-        setHeart(newHeartState);
-        const newCount = newHeartState ? reacts + 1 : reacts - 1;
-        setReacts(newCount);
-        await addLikesToDb(newCount);
-        await handleAddLikeOwner();
-    }
+const handleReact = async () => {
+    const newHeartState = !heart;
+    setHeart(newHeartState);
+    const newCount = newHeartState ? reacts + 1 : reacts - 1;
+    setReacts(newCount);
+    await addLikesToDb(newCount);
+    await handleAddLikeOwner();
 
-    const handleDoubleReact = async () => {
-        if (heart) return;
-        setHeart(true);
-        const newCount = reacts + 1;
-        setReacts(newCount);
-        await addLikesToDb(newCount);
-        await handleAddLikeOwner();
+    if (newHeartState) {
+        await sendNotification();
     }
+}
+
+const handleDoubleReact = async () => {
+    if (heart) return;
+    setHeart(true);
+    const newCount = reacts + 1;
+    setReacts(newCount);
+    await addLikesToDb(newCount);
+    await handleAddLikeOwner();
+    await sendNotification();
+}
 
     const getAchievementComments = async () => {
         const { data, error } = await supabase.from("comments").select("*").eq("post_id", achievement?.id)

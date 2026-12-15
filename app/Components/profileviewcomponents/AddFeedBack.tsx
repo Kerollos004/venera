@@ -8,6 +8,7 @@ import { useThemeContext } from '../assets/contexts'
 import { feedBack } from '../assets/assets'
 import { supabase } from '../assets/supabase-client'
 import { useTranslation } from 'react-i18next'
+import { triggerPushNotification } from '../assets/assets'
 
 export default function AddFeedBack({ opened, setOPened, id }: { opened: boolean, setOPened: Dispatch<SetStateAction<boolean>>, id: string }) { 
     const { mode } = useThemeContext()
@@ -46,66 +47,71 @@ export default function AddFeedBack({ opened, setOPened, id }: { opened: boolean
     
     // دالة إرسال إشعار التقييم للطبيب صاحب البروفايل
 const sendFeedbackNotification = async () => {
-        try {
-            if (!id || !newFeedBack.feedback_owner) return;
+  try {
+    if (!id || !newFeedBack.feedback_owner) return;
+    if (id === newFeedBack.feedback_owner) return;
 
-            if (id === newFeedBack.feedback_owner) return;
+    let targetUserId = id;
+    let targetUrl = `/profile/${id}`;
 
-            // 1. نبحث الأول هل الـ id ده دكتور ولا عيادة؟
-            let targetUserId = id;
-            let targetUrl = `/profile/${id}`;
+    const { data: doctorData } = await supabase
+      .from("users")
+      .select("id, doctorName")
+      .eq("id", id)
+      .maybeSingle();
 
-            // نجرب نبحث في جدول الدكاترة (users)
-            const { data: doctorData } = await supabase
-                .from("users")
-                .select("id, doctorName")
-                .eq("id", id)
-                .maybeSingle();
+    if (!doctorData) {
+      const { data: clinicData } = await supabase
+        .from("clinics")
+        .select("clinic_owner, clinic_name")
+        .eq("id", id)
+        .maybeSingle();
 
-            if (!doctorData) {
-                // لو مش دكتور، يبقى غالباً ID عيادة! نروح نجيب صاحب العيادة من جدول الـ clinics
-                const { data: clinicData } = await supabase
-                    .from("clinics")
-                    .select("clinic_owner, clinic_name") // تأكد من اسم عمود صاحب العيادة عندك (clinic_owner أو user_id أو post_doctor)
-                    .eq("id", id)
-                    .maybeSingle();
+      const clinicOwnerId = clinicData?.clinic_owner || (clinicData as any)?.user_id;
+      if (clinicOwnerId) {
+        targetUserId = clinicOwnerId;
+        targetUrl = `/clinics/${id}`;
+      }
+    }
 
-                if (clinicData && (clinicData.clinic_owner || (clinicData as any).user_id)) {
-                    targetUserId = clinicData.clinic_owner || (clinicData as any).user_id;
-                    targetUrl = `/clinics/${id}`; // أو مسار عرض تفاصيل العيادة عندك
-                }
-            }
+    if (!targetUserId || targetUserId === newFeedBack.feedback_owner) return;
 
-            if (!targetUserId) return;
+    const { data: senderData } = await supabase
+      .from("users")
+      .select("doctorName")
+      .eq("id", newFeedBack.feedback_owner)
+      .maybeSingle();
 
-            // 2. جلب اسم الطبيب اللي عمل التقييم
-            const { data: senderData } = await supabase
-                .from("users")
-                .select("doctorName")
-                .eq("id", newFeedBack.feedback_owner)
-                .maybeSingle();
+    const senderName = senderData?.doctorName || "أحد الأطباء";
+    const rateValue = newFeedBack.feedback_rate || 0;
+    const notifTitle = "تقييم جديد ⭐";
+    const notifBody = `قام ${senderName} بتقييمك بـ ${rateValue} نجوم`;
 
-            const senderName = senderData?.doctorName || "أحد الأطباء";
-            const rateValue = newFeedBack.feedback_rate || 0;
+    const { error } = await supabase.from("notifications").insert([{
+      user_id: targetUserId,
+      post_id: null,
+      title: notifTitle,
+      body: notifBody,
+      url: targetUrl,
+      type: "feedback",
+      is_read: false,
+    }]);
 
-            // 3. إرسال الإشعار بالشكل السليم سواء لدكتور أو لصاحب عيادة
-            const { error } = await supabase.from("notifications").insert([{
-                user_id: targetUserId, // هتروح لصاحب البروفايل أو لصاحب العيادة الصح
-                post_id: null,
-                title: "تقييم جديد ⭐",
-                body: `قام ${senderName} بتقييمك بـ ${rateValue} نجوم`,
-                url: targetUrl,
-                type: "feedback",
-                is_read: false
-            }]);
+    if (error) {
+      console.error("🔥 Error sending feedback notification:", error.message);
+      return;
+    }
 
-            if (error) {
-                console.error("🔥 Error sending feedback notification:", error.message);
-            }
-        } catch (err) {
-            console.error("Unexpected error in feedback notification:", err);
-        }
-    };
+    await triggerPushNotification({
+      userId: targetUserId,
+      title: notifTitle,
+      message: notifBody,
+      url: targetUrl,
+    });
+  } catch (err) {
+    console.error("Unexpected error in feedback notification:", err);
+  }
+};
 
     const handleAddFeedBack = async () => {
         const { error, data } = await supabase.from("feedbacks").insert([newFeedBack])

@@ -204,3 +204,45 @@ export interface NewAppointmentDraft {
     newPrice: number | null
     discountPercentage: number
 }
+
+
+export async function triggerPushNotification({
+  userId,
+  title,
+  message,
+  url = "/notifications",
+}: {
+  userId: string;
+  title: string;
+  message: string;
+  url?: string;
+}) {
+  if (!userId) {
+    console.warn("⚠️ triggerPushNotification: userId is missing");
+    return null;
+  }
+
+  try {
+    const res = await fetch("/api/send-push", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userId,
+        title,
+        message,
+        url,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("❌ Push API failed:", res.status, data);
+    }
+    return data;
+  } catch (err) {
+    console.error("❌ Network error calling /api/send-push:", err);
+    return null;
+  }
+}

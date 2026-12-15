@@ -4,6 +4,7 @@ import React, { useEffect } from 'react'
 import { useState } from 'react'
 import { HeartFill , ChatDotsFill } from 'react-bootstrap-icons'
 import { useOpenGalleryContext, useSelectedCommentContext, useSelectedPostContext, useThemeContext } from '../assets/contexts'
+import { triggerPushNotification } from '../assets/assets'
 
 import "../../reacti18"
 import { postType  } from '../assets/assets'
@@ -79,46 +80,64 @@ export default function PostContent({ post }: { post: postType }) {
         }
     }, [post?.id]); 
 
-    // دالة إرسال الإشعار لصاحب البوست (مع جلب اسم الطبيب الحقيقي)
 const sendNotification = async () => {
-        try {
-            if (!post?.id) {
-                console.log("❌ مفيش post.id");
-                return;
-            }
+  try {
+    if (!post?.id) {
+      console.log("❌ مفيش post.id");
+      return;
+    }
 
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                console.log("❌ المستخدم مش مسجل دخول");
-                return;
-            }
-            const postOwnerId = post?.user_id; 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      console.log("❌ المستخدم مش مسجل دخول");
+      return;
+    }
 
-            const { data: senderData } = await supabase
-                .from("users")
-                .select("doctorName")
-                .eq("id", user.id)
-                .maybeSingle();
+    const postOwnerId = post?.user_id;
+    if (!postOwnerId) {
+      console.log("❌ مفيش post.user_id");
+      return;
+    }
 
-            const senderName = senderData?.doctorName || "أحد الأطباء";
+    // لو المستخدم بيعمل لايك على بوست نفسه، مش لازم يبعت لنفسه إشعار (احذف السطر ده لو عايز يوصلك للتجربة)
+    if (user.id === postOwnerId) return;
 
-            const { data, error } = await supabase.from("notifications").insert([{
-                user_id: postOwnerId,
-                post_id: post.id,
-                title: "إعجاب جديد ❤️",
-                body: `قام ${senderName} بالإعجاب بمنشورك "${post.name || 'الخاص بك'}"`,
-                url: `/feed`,
-                type: "like",
-                is_read: false
-            }]).select();
+    const { data: senderData } = await supabase
+      .from("users")
+      .select("doctorName")
+      .eq("id", user.id)
+      .maybeSingle();
 
-            if (error) {
-                console.error("🔥 Supabase Insert Error:", error.message, error.details);
-            }
-        } catch (err) {
-            console.error("Error sending notification:", err);
-        }
-    };
+    const senderName = senderData?.doctorName || "أحد الأطباء";
+    const notifTitle = "إعجاب جديد ❤️";
+    const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${post.name || "الخاص بك"}"`;
+    const notifUrl = "/feed";
+
+    const { error } = await supabase.from("notifications").insert([{
+      user_id: postOwnerId,
+      post_id: post.id,
+      title: notifTitle,
+      body: notifBody,
+      url: notifUrl,
+      type: "like",
+      is_read: false,
+    }]);
+
+    if (error) {
+      console.error("🔥 Supabase Insert Error:", error.message, error.details);
+      return;
+    }
+
+    await triggerPushNotification({
+      userId: postOwnerId,
+      title: notifTitle,
+      message: notifBody,
+      url: notifUrl,
+    });
+  } catch (err) {
+    console.error("Error sending notification:", err);
+  }
+};
 
     // دالة تحديث قائمة الليك 
     const handleAddLikeOwner = async (willBeLiked: boolean) => {
