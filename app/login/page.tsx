@@ -23,7 +23,7 @@ export default function Login() {
     return (
     <>
       <Header />
-      <main>
+      <main className='w-full min-h-screen flex items-center justify-center py-20  pt-20  px-3.5 md:px-10 ' >
           <RegisterLayout/>
       </main>
       <Footer/>
