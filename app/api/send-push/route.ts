@@ -75,7 +75,11 @@ export async function POST(req: NextRequest) {
                 auth: sub.auth,
               },
             },
-            payload
+            payload,
+            {
+              TTL: 86400,
+              urgency: "high",
+            }
           );
           return { endpoint: sub.endpoint, ok: true as const };
         } catch (err: unknown) {
