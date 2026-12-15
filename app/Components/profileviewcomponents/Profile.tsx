@@ -196,7 +196,7 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                         <Link 
                             href={`/doctor_management/${profile?.id}`}
                             onClick={() => setIsDropdownOpen(false)}
-                            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+                            className={`hidden items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
                                 mode === "light" ? "hover:bg-gray-100" : "hover:bg-gray-800"
                             }`}
                         >
