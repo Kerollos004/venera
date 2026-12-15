@@ -1,5 +1,7 @@
 import React from 'react'
 import type { Metadata } from "next";
+import Header from '../Components/basiccomponents/Header';
+import Footer from '../Components/basiccomponents/Footer';
 import Plans from '../Components/planscomponents/Plans';
 export const metadata: Metadata = {
   title: "Veneraup - فينيرا أب | نظام حجز وإدارة العيادات والمواعيد",
@@ -18,10 +20,14 @@ export const metadata: Metadata = {
   },
 };
 export default function Pricing() {
-    return (
-        <main>
-            <Plans/>
-        </main>
+  return (
+    <>
+      <Header />
+      <main>
+          <Plans/>
+      </main>
+      <Footer/>
+    </>
     )
 }
 

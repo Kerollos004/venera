@@ -83,6 +83,18 @@ export default function MobMenuOverlay({ userId }: { userId?: string }) {
         }
     }
 
+    useEffect(() => {
+        const currentMode = localStorage.getItem("mode")
+        if (currentMode === "light") {
+            document.body.classList.add("light-mode")
+            document.body.classList.remove("dark-mode")
+        }
+        else {
+            document.body.classList.add("dark-mode")
+            document.body.classList.remove("light-mode")
+        }
+    } , [])
+
     return (
         <div className={`fixed top-0 ${OpenOverlay ? "right-0" : "-right-[200%]" } transition-all duration-300 z-50 w-full min-h-screen ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#06142a] text-white"} p-6 flex flex-col overflow-y-auto`}>
 

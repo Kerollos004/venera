@@ -36,7 +36,7 @@ export default function SingleDoctorFeedback({ feedback }: { feedback: feedBack 
         getFeedbacks()
     } , [])
     return (
-        <div className={`p-3 flex  flex-col items-center justify-center gap-2.5 ${mode === "light" ? "bg-white text-black" : "bg-[#151d29] text-white"} rounded-3xl `}>
+        <div className={`p-3 flex  flex-col items-center justify-center gap-2.5 ${mode === "light" ? "bg-white text-black" : "bg-[#102034] text-white"} rounded-3xl `}>
             <Link href={`/visitors/${owner?.id}`}>
                 <Image
                 src={owner?.doctorImage ? owner?.doctorImage : subImg}

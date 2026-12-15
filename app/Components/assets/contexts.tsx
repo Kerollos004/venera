@@ -321,3 +321,32 @@ export const OpenOverlayProvider = ({ children }: { children: ReactNode }) => {
         </OpenOverlayContext.Provider>
     );
 };
+
+
+// open booking
+
+interface OpenBooking {
+    OpenBooking: boolean,
+    setOpenBooking: Dispatch <SetStateAction<boolean>>
+}
+
+
+const OpenBookingContext = createContext<OpenBooking | null>(null)
+
+export const useOpenBookingContext = () => {
+    const context = useContext(OpenBookingContext)
+
+    if (!context) {
+        throw new Error('useTheme must be used within a updatesProvider');
+    }
+    return context
+}
+
+export const OpenBookingProvider = ({ children }: { children: ReactNode }) => {
+    const [OpenBooking, setOpenBooking] = useState<boolean>(false);
+    return (
+        <OpenBookingContext.Provider value={{ OpenBooking, setOpenBooking }}>
+            {children}
+        </OpenBookingContext.Provider>
+    );
+};

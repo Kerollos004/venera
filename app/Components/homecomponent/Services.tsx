@@ -39,7 +39,7 @@ export default function Services() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ amount: 0.5, once: true }}
                 transition={{ duration: 0.5 }}
-                className="text-3xl md:text-4xl capitalize font-black text-blue-600 mb-6"
+                className="text-3xl md:text-4xl capitalize   font-black text-blue-600 mb-6"
             >
                 {t("services.serviceTitle") || "Services"}
             </motion.h3>

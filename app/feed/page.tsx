@@ -3,7 +3,8 @@ import { supabase } from '../Components/assets/supabase-client';
 import Post from '../Components/communitycomponents/Post';
 import { ProfileType } from "../Components/assets/assets";
 import ClinicPost from "../Components/clincsComponents/ClinicPost";
-
+import Header from "../Components/basiccomponents/Header";
+import Footer from "../Components/basiccomponents/Footer";
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
@@ -63,6 +64,9 @@ export default async function Feed() {
     }
 
     return (
+
+            <>
+        <Header />
         <main className='w-full min-h-screen bg-fixed grid grid-cols-1 gap-4 px-3.5 pt-20 md:px-40 lg:px-80 md:pt-20 py-10'>
             {/* عرض بوستات العيادات بعد جلب بيانات كل عيادة بشكل مستقل */}
             {await Promise.all(
@@ -92,5 +96,8 @@ export default async function Feed() {
                 );
             })}
         </main>
+        <Footer/>
+            </>
+
     );
 }

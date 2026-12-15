@@ -1,11 +1,12 @@
   import type { Metadata } from "next";
   import Header from "./Components/basiccomponents/Header";
   import "./globals.css";
-  import { ThemeProvider, FormProvider  ,  OpenOverlayProvider , OpenAddClinicProvider , SelectedCommentsProvider , SelectedPostProvider , OpenGalleryProvider , OpenSearchDoctorsProvider , OpenUpdateVisitorProfileProvider , OpenCheckoutProvider , OpenUpdateProfileProvider } from "./Components/assets/contexts"; 
-  import Footer from "./Components/basiccomponents/Footer";
+  import { ThemeProvider, FormProvider  ,  OpenBookingProvider ,OpenOverlayProvider , OpenAddClinicProvider , SelectedCommentsProvider , SelectedPostProvider , OpenGalleryProvider , OpenSearchDoctorsProvider , OpenUpdateVisitorProfileProvider , OpenCheckoutProvider , OpenUpdateProfileProvider } from "./Components/assets/contexts"; 
+import Footer from "./Components/basiccomponents/Footer";
   import MobMenu from "./Components/basiccomponents/MobMenu";
   // import Checkout from "./Components/checkoutcomponents/Checkout";
-  import MobSearchIcon from "./Components/basiccomponents/MobSearchIcon";
+import MobSearchIcon from "./Components/basiccomponents/MobSearchIcon";
+  import NotificationPopup from "./Components/basiccomponents/NotificationPopup";
 import SearchContainer from "./Components/basiccomponents/SearchContainer";
 import { GoogleAnalytics } from '@next/third-parties/google';
 import AddClinicForm from "./Components/clincsComponents/AddClinicForm";
@@ -67,14 +68,14 @@ export const metadata: Metadata = {
                         <OpenGalleryProvider>
                           <SelectedPostProvider>
                             <OpenAddClinicProvider>
-                                <Header />
-                              {children}
-                                {/* <Checkout/> */}
-                                <SearchContainer />
-                                <MobSearchIcon/>
-                                <MobMenu />
-                                <Footer />
-                                <AddClinicForm/>
+                                <OpenBookingProvider>
+                                  {children}
+                                  <SearchContainer />
+                                  <MobSearchIcon/>
+                                  <MobMenu />
+                                  <NotificationPopup/>
+                                  <AddClinicForm/>
+                                </OpenBookingProvider>
                             </OpenAddClinicProvider>
                           </SelectedPostProvider>
                         </OpenGalleryProvider>

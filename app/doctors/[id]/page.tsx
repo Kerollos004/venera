@@ -1,6 +1,8 @@
 import Profile from '@/app/Components/profileviewcomponents/Profile';
 import { supabase } from '@/app/Components/assets/supabase-client';
 import { ProfileType } from '@/app/Components/assets/assets';
+import Header from '@/app/Components/basiccomponents/Header';
+import Footer from '@/app/Components/basiccomponents/Footer';
 
 export default async function ProfilesPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -73,6 +75,11 @@ export default async function ProfilesPage({ params }: { params: Promise<{ id: s
     };
 
     return (
-        <Profile profile={fullProfile} />
+        <>
+            <Header/>
+        
+            <Profile profile={fullProfile} />
+            <Footer/>
+        </>
     );
 }

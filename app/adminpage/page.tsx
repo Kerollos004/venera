@@ -5,6 +5,8 @@ import AdminClients from '../Components/admincomponents/AdminClients'
 import AdminProgress from '../Components/admincomponents/AdminProgress'
 import { supabase } from '../Components/assets/supabase-client'
 import { useRouter } from 'next/navigation'
+import Header from '../Components/basiccomponents/Header'
+import Footer from '../Components/basiccomponents/Footer'
 
 export default function Admin() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,12 +56,16 @@ export default function Admin() {
     }
 
     return (
+        <>
+            <Header/>
         <main className='w-full min-h-screen bg-fixed overflow-x-hidden py-20 px-3.5 md:px-10'>
             <AdminStats stats={stats} />
             <section className='grid grid-cols-1 items-start md:grid-cols-2 gap-2.5'>
                 <AdminClients profiles={stats} />
                 <AdminProgress profiles={stats} />
             </section>
-        </main>
+            </main>
+            <Footer/>
+        </>    
     )
 }

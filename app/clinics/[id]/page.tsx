@@ -3,6 +3,8 @@ import ClinicHead from "@/app/Components/clincsComponents/ClinicHead"
 import ClinicDoctors from "@/app/Components/clincsComponents/ClinicDoctors"
 import ClinicPosts from "@/app/Components/clincsComponents/ClinicPosts"
 import ClinicFeedBacks from "@/app/Components/clincsComponents/ClinicFeedBacks"
+import Header from "@/app/Components/basiccomponents/Header"
+import Footer from "@/app/Components/basiccomponents/Footer"
 
 export default async function ClinicPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -64,11 +66,15 @@ export default async function ClinicPage({ params }: { params: Promise<{ id: str
     ])
     
     return (
-        <main className='w-full min-h-screen bg-fixed overflow-x-hidden py-20 pt-20 px-3.5 md:px-10'>
+        <>
+            <Header/>
+            <main className='w-full min-h-screen bg-fixed overflow-x-hidden py-20 pt-20 px-3.5 md:px-10'>
             <ClinicHead clinic={clinic} />
             <ClinicDoctors clinicId={id} doctors={clinicDoctors} />
             <ClinicFeedBacks clinicId={id} feedbacks={clinicFeedbacks} />
             <ClinicPosts clinic={clinic} post={clinicPosts} />
-        </main>
+            </main>
+            <Footer/>
+        </>    
     )
 }

@@ -1,13 +1,13 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useOpenSearchDoctorsContext, useThemeContext } from '../assets/contexts'
 import Image from 'next/image'
 import { ProfileType } from '../assets/assets'
 import Certificate from './Certificate'
 import Achievments from './Achievment'
 import ProfilePost from './ProfilePost'
-import { Whatsapp, Envelope, GeoAltFill } from 'react-bootstrap-icons'
+import { Whatsapp, Envelope, GeoAltFill , ChevronDown , BuildingGear,Speedometer2 } from 'react-bootstrap-icons'
 import Link from 'next/link'
 import subImg from "../../../public/images/doc-removebg-preview.png"
 import "../../reacti18"
@@ -16,11 +16,13 @@ import { supabase } from '../assets/supabase-client'
 import { useRouter } from 'next/navigation'
 import AddFeedBack from './AddFeedBack'
 import Feedback from './FeedBack'
+import PatientAppointments from './Appointments'
 
 export default function Profile({ profile }: { profile: ProfileType }) {
     const { mode } = useThemeContext()
     const { t } = useTranslation()
     const router = useRouter()
+    const dropdownRef = useRef(null)
 
     const [activeAlert, setActiveAlert] = useState<boolean>(false)
     const [isOwner, setIsOwner] = useState<boolean>(false)
@@ -29,6 +31,7 @@ export default function Profile({ profile }: { profile: ProfileType }) {
     const [profileOwnerId, setProfileOwnerId] = useState<string | null>(null)
     const [openFeedBack, setOpenedFeedBack] = useState<boolean>(false)
     const { setOpenSearchDoctors } = useOpenSearchDoctorsContext()
+    const [isDropdownOpen , setIsDropdownOpen] = useState<boolean>(false)
     
     useEffect(() => {
         setOpenSearchDoctors(false)
@@ -153,14 +156,59 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                             {profile.doctorTitle ? <p>{profile.doctorTitle}</p> : ""}
                         </article>
                     </article>
-                    <article>
-                        {isOwner && (
-                            <Link className="p-3 px-8 rounded-3xl inline-block border w-fit border-blue-600 hover:bg-blue-800 font-semibold" href={`/doctor_dashboard/${profile?.id}`}> 
-                                {t("profile.view")} 
-                            </Link>
-                        )}
-                        
-                    </article>
+<article>
+    {isOwner && (
+        <div className="relative inline-block text-left" ref={dropdownRef}>
+            {/* زر فتح القائمة */}
+            <button
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className={`flex items-center gap-2.5 p-3 px-8 rounded-3xl border border-blue-600 font-semibold transition cursor-pointer ${
+                    mode === "light" 
+                        ? "bg-white text-black hover:bg-blue-50" 
+                        : "bg-[#102034] text-white hover:bg-blue-900/40"
+                }`}
+            >
+                <span>{t("profile.view")}</span>
+                <ChevronDown size={14} className={`transition-transform duration-300 ${isDropdownOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {/* محتوى الـ Dropdown */}
+            {isDropdownOpen && (
+                <div className={`absolute left-0 mt-2 w-56 rounded-2xl shadow-xl border overflow-hidden z-50  ${
+                    mode === "light" 
+                        ? "bg-white border-gray-200 text-black" 
+                        : "bg-[#102034] border-gray-700 text-white"
+                }`}>
+                    <div className="p-1.5 space-y-1">
+                        {/* لينك الداشبورد */}
+                        <Link 
+                            href={`/doctor_dashboard/${profile?.id}`}
+                            onClick={() => setIsDropdownOpen(false)}
+                            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+                                mode === "light" ? "hover:bg-gray-100" : "hover:bg-gray-800"
+                            }`}
+                        >
+                            <Speedometer2 size={16} className="text-blue-500" />
+                            <span> {t("profile.accountDashboard")} </span>
+                        </Link>
+
+                        {/* لينك إدارة الحجوزات */}
+                        <Link 
+                            href={`/doctor_management/${profile?.id}`}
+                            onClick={() => setIsDropdownOpen(false)}
+                            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+                                mode === "light" ? "hover:bg-gray-100" : "hover:bg-gray-800"
+                            }`}
+                        >
+                            <BuildingGear size={16} className="text-blue-500" />
+                            <span> {t("profile.clinicDashboard")} </span>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    )}
+</article>
                 </article>
 
                 <article className={`${profile?.currentPlan === "free" ? "hidden" : "flex"} items-center gap-2`}>
@@ -230,6 +278,11 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                         </button>
                     </div>
                     <AddFeedBack id={profile?.id} opened={openFeedBack} setOPened={setOpenedFeedBack} />
+                </article>
+
+                <article className={` flex flex-col justify-center col-span-1 md:col-span-4 p-3 rounded-2xl ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} border-b-8 border-blue-600`}>
+                    <h3 className="text-3xl text-left font-bold text-blue-600 mb-2"> available appointments </h3>
+                    <PatientAppointments/>
                 </article>
             </section>
 

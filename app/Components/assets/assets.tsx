@@ -23,6 +23,8 @@ export interface CommentType{
     comment_likers: string[]
 }
 
+
+
 export interface ProfileType {
     id: string;
     doctorName: string;
@@ -40,7 +42,8 @@ export interface ProfileType {
     is_admin?:boolean , 
     created_at: string,
     doctorFeedbacks: feedBack[],
-    doctorAddress:string
+    doctorAddress: string,
+    doctorAppointments :AppointmentType []
 }
 
 
@@ -162,5 +165,42 @@ export interface ClinicPostType {
     likes:number
 }
 
-// notofocation
+//  appointments
 
+// 1. Interface لمواعيد الدكتور المتاحة
+export interface ClinicSlotType {
+    id: string;
+    clinic_id: string;
+    doctor_id: string;
+    slot_date: string;
+    slot_time: string;
+    is_booked: boolean;
+    created_at?: string;
+}
+
+// 2. Interface لحجوزات المرضى
+export interface AppointmentType {
+    id: string;
+    slot_id: string;
+    patient_id: string;
+    doctor_id: string;
+    clinic_id: string;
+    disease_type?: string;          // نوع المرض / التشخيص
+    examination_fee?: number;       // تكلفة الكشف
+    platform_fee?: number;          // تكلفة منصة فينيرا
+    status: string; // حالة الحجز
+    created_at?: string;
+
+}
+
+export interface NewAppointmentDraft {
+    id: string
+    address: string
+    date: string
+    time: string
+    hasOffer: boolean
+    price: number | null
+    oldPrice: number | null
+    newPrice: number | null
+    discountPercentage: number
+}

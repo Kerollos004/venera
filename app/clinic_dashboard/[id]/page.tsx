@@ -6,6 +6,8 @@ import DashboardClinicQRCode from '@/app/Components/clincsComponents/ClinicQrCod
 import ClinicDashboardStats from '@/app/Components/clincsComponents/ClinicDashoardStats';
 import ClinicDashboardPosts from '@/app/Components/clincsComponents/ClinicDashboardPosts';
 import UpdateClinic from '@/app/Components/clincsComponents/UpdateClinic';
+import Header from '@/app/Components/basiccomponents/Header';
+import Footer from '@/app/Components/basiccomponents/Footer';
 
 export default async function ClinicDashboard({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -49,6 +51,8 @@ export default async function ClinicDashboard({ params }: { params: Promise<{ id
     }
 
     return (
+        <>
+        <Header/>
         <main className='w-full min-h-screen bg-fixed overflow-x-hidden py-20 px-3.5 md:px-10'>
             {/* تمرير الأري الكاملة للبوستات لكي يتم حساب اللايكات والعدد بدقة */}
             <ClinicDashboardStats comments={commentsCount} posts={posts} />
@@ -64,6 +68,8 @@ export default async function ClinicDashboard({ params }: { params: Promise<{ id
                 <DashboardClinicQRCode clinicId={id} />
                 <UpdateClinic clinicId={id} />
             </div>
-        </main>
+            </main>
+            <Footer/>
+        </>    
     );
 }

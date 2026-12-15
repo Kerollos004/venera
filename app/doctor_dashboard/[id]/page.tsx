@@ -8,6 +8,8 @@ import DashboardQRCode from '@/app/Components/dashoboardcomponents/DashboardQrCo
 import DashboardSettings from '@/app/Components/dashoboardcomponents/DashboardSettings';
 import DoctorClinicsSection from '@/app/Components/dashoboardcomponents/DashboardClinics';
 import DashboardUpadateProfile from '@/app/Components/dashoboardcomponents/DashboardUpadateProfile';
+import Header from '@/app/Components/basiccomponents/Header';
+import Footer from '@/app/Components/basiccomponents/Footer';
 export default async function Dashboard({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     if (!id) {
@@ -70,6 +72,8 @@ const getPostComments = async () => {
     const postComments = await getPostComments()
 
     return (
+        <>
+        <Header/>
         <main className=' w-full min-h-screen bg-fixed  overflow-x-hidden py-20  px-3.5 md:px-10'>
             <DasboardStats  comments={postComments?.length} profile={fullProfile} />
                 <DashboardProgress profile={fullProfile} />
@@ -83,6 +87,8 @@ const getPostComments = async () => {
                 <DashboardSettings profile={profile} />
             </section>
             <DashboardUpadateProfile profile={profile} />
-        </main>
+            </main>
+            <Footer/>
+        </>
     )
 }    
