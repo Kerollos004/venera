@@ -12,15 +12,15 @@ export default function ProfilePost({ profile }: { profile: ProfileType }) {
     const postsMap = profile?.doctorPosts?.map(currentCase => {
         return (
             <article className={`${mode==="light"?"bg-white":"bg-[#102034]"} p-3  rounded-2xl mb-5`}  key={currentCase?.id}>
-            <article className='flex mb-3 items-center gap-2.5'>
-                <Image
-                    src={profile.doctorImage?profile.doctorImage:subImg}
-                    alt='img'
-                    width={130}
-                    height={130}
-                    className='rounded-full  border-2  w-20 h-20 border-blue-500'
-                    loading='lazy'
-                />
+<article className='flex mb-3 items-center gap-2.5'>
+    <Image
+        src={profile.doctorImage ? profile.doctorImage : subImg}
+        alt={profile.doctorName || 'Doctor avatar'}
+        width={130}
+        height={130}
+        className='rounded-full  w-20 h-20  object-center shrink-0'
+        loading='lazy'
+    />
                 <article>
                     <h3 className='md:text-4xl text-2xl text-blue-500 mb-1 font-bold'>{profile.doctorName}</h3>
                     {

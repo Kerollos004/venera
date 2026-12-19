@@ -4,15 +4,14 @@
 import { useState, useEffect } from 'react'
 import { HeartFill, ChatDotsFill } from 'react-bootstrap-icons'
 import Image from 'next/image'
-import { postType } from '../assets/assets'
+import { postType, triggerPushNotification } from '../assets/assets'
 import { supabase } from '../assets/supabase-client'
-import { useThemeContext, useSelectedCommentContext, useOpenGalleryContext , useSelectedPostContext} from '../assets/contexts'
+import { useThemeContext, useSelectedCommentContext, useOpenGalleryContext, useSelectedPostContext } from '../assets/contexts'
 import CommentForm from '../comments/CommentForm'
 import PostComment from '../comments/PostComment'
 import "../../reacti18"
 import { useTranslation } from 'react-i18next'
 import Gallery from '../basiccomponents/Gallery'
-import { triggerPushNotification } from '../assets/assets'
 
 export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const [heart, setHeart] = useState(false)
@@ -26,12 +25,12 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const { t } = useTranslation()
     const { setOpenGallery } = useOpenGalleryContext()
     const { setSelectedPost } = useSelectedPostContext()
-    
 
-    // تجميع الصور (دعم القديم والجديد معاً)
-    const caseImages: string[] = currentCase?.images && currentCase.images.length > 0 
-        ? currentCase.images 
-        : (currentCase as any)?.image ? [(currentCase as any).image] : [];
+    const caseImages: string[] = Array.isArray(currentCase?.images) && currentCase.images.length > 0
+        ? currentCase.images
+        : (currentCase as any)?.image
+            ? [(currentCase as any).image]
+            : [];
 
     const checkUserLikeStatus = async () => {
         const { data: owner, error: authErr } = await supabase.auth.getUser()
@@ -43,11 +42,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         const userId = owner?.user?.id;
         if (userId) {
             const oldLikers: string[] = currentCase?.post_likers || [];
-            if (oldLikers.includes(userId)) {
-                setHeart(true);
-            } else {
-                setHeart(false);
-            }
+            setHeart(oldLikers.includes(userId));
         }
     }
 
@@ -59,7 +54,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         const { data, error } = await supabase
             .from("comments")
             .select("*")
-            .eq("post_id", currentCase?.id)    
+            .eq("post_id", currentCase?.id)
 
         if (error) {
             console.log("error in getting post comments", error.message);
@@ -73,63 +68,63 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
         handleDisplayPostComments()
     }, [])
 
-const sendNotification = async () => {
-  try {
-    if (!currentCase?.id) {
-      console.log("❌ مفيش post.id");
-      return;
-    }
+    const sendNotification = async () => {
+        try {
+            if (!currentCase?.id) {
+                console.log("❌ مفيش post.id");
+                return;
+            }
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      console.log("❌ المستخدم مش مسجل دخول");
-      return;
-    }
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                console.log("❌ المستخدم مش مسجل دخول");
+                return;
+            }
 
-    const postOwnerId = currentCase?.user_id;
-    if (!postOwnerId) {
-      console.log("❌ مفيش post.user_id");
-      return;
-    }
+            const postOwnerId = currentCase?.user_id;
+            if (!postOwnerId) {
+                console.log("❌ مفيش post.user_id");
+                return;
+            }
 
-    if (user.id === postOwnerId) return;
+            if (user.id === postOwnerId) return;
 
-    const { data: senderData } = await supabase
-      .from("users")
-      .select("doctorName")
-      .eq("id", user.id)
-      .maybeSingle();
+            const { data: senderData } = await supabase
+                .from("users")
+                .select("doctorName")
+                .eq("id", user.id)
+                .maybeSingle();
 
-    const senderName = senderData?.doctorName || "أحد الأطباء";
-    const notifTitle = "إعجاب جديد ❤️";
-    const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${currentCase.name || "الخاص بك"}"`;
-    const notifUrl = "/feed";
+            const senderName = senderData?.doctorName || "أحد الأطباء";
+            const notifTitle = "إعجاب جديد ❤️";
+            const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${currentCase.name || "الخاص بك"}"`;
+            const notifUrl = "/feed";
 
-    const { error } = await supabase.from("notifications").insert([{
-      user_id: postOwnerId,
-      post_id: currentCase.id,
-      title: notifTitle,
-      body: notifBody,
-      url: notifUrl,
-      type: "like",
-      is_read: false,
-    }]);
+            const { error } = await supabase.from("notifications").insert([{
+                user_id: postOwnerId,
+                post_id: currentCase.id,
+                title: notifTitle,
+                body: notifBody,
+                url: notifUrl,
+                type: "like",
+                is_read: false,
+            }]);
 
-    if (error) {
-      console.error("🔥 Supabase Insert Error:", error.message, error.details);
-      return;
-    }
+            if (error) {
+                console.error("🔥 Supabase Insert Error:", error.message, error.details);
+                return;
+            }
 
-    await triggerPushNotification({
-      userId: postOwnerId,
-      title: notifTitle,
-      message: notifBody,
-      url: notifUrl,
-    });
-  } catch (err) {
-    console.error("Error sending notification:", err);
-  }
-};
+            await triggerPushNotification({
+                userId: postOwnerId,
+                title: notifTitle,
+                message: notifBody,
+                url: notifUrl,
+            });
+        } catch (err) {
+            console.error("Error sending notification:", err);
+        }
+    };
 
     const handleAddLikeOwner = async (willBeLiked: boolean) => {
         const { data: owner, error: authErr } = await supabase.auth.getUser()
@@ -138,16 +133,18 @@ const sendNotification = async () => {
             return;
         }
         const ownerId = owner?.user?.id
-        const oldLovers: string[] = currentCase?.post_likers ? currentCase?.post_likers : []
-        
-        let updatedLovers: string[];
-        if (willBeLiked) {
-            updatedLovers = Array.from(new Set([...oldLovers, ownerId]));
-        } else {
-            updatedLovers = oldLovers.filter(id => id !== ownerId);
-        }
+        if (!ownerId) return;
 
-        const { error: updateErr } = await supabase.from("posts").update({ post_likers: updatedLovers }).eq("id", currentCase?.id)
+        const oldLovers: string[] = currentCase?.post_likers ? currentCase?.post_likers : []
+        const updatedLovers = willBeLiked
+            ? Array.from(new Set([...oldLovers, ownerId]))
+            : oldLovers.filter(id => id !== ownerId);
+
+        const { error: updateErr } = await supabase
+            .from("posts")
+            .update({ post_likers: updatedLovers })
+            .eq("id", currentCase?.id)
+
         if (updateErr) {
             console.log("error in updating like owner", updateErr.message);
         }
@@ -158,7 +155,7 @@ const sendNotification = async () => {
             .from("posts")
             .update({ likes: count })
             .eq("id", currentCase?.id);
-            
+
         if (error) {
             console.log("error in adding like", error.message);
         }
@@ -167,7 +164,7 @@ const sendNotification = async () => {
     const handleReact = async () => {
         const willBeLiked = !heart;
         setHeart(willBeLiked);
-        const newCount = willBeLiked ? reacts + 1 : reacts - 1; 
+        const newCount = willBeLiked ? reacts + 1 : Math.max(0, reacts - 1);
         setReacts(newCount);
         await addLikesToDb(newCount);
         await handleAddLikeOwner(willBeLiked);
@@ -178,7 +175,7 @@ const sendNotification = async () => {
     }
 
     const handleDoubleReact = async () => {
-        if (heart) return; 
+        if (heart) return;
         setHeart(true);
         const newCount = reacts + 1;
         setReacts(newCount);
@@ -187,15 +184,15 @@ const sendNotification = async () => {
         await sendNotification();
     }
 
-    // منطق العرض للصور (عرض أول صورتين لو أكتر من 2، والكارت التالت جنبهم)
-    const hasMoreImages = caseImages.length > 2;
-    const displayedImages = hasMoreImages ? caseImages.slice(0, 2) : caseImages;
-    const extraImagesCount = caseImages.length - 2;
+    const hasMoreImages = caseImages.length > 1;
+    const displayedImages = hasMoreImages ? caseImages.slice(0, 1) : caseImages;
+    const extraImagesCount = caseImages.length - 1;
+    const extraPreviewImg = caseImages[1] || caseImages[0];
 
     return (
         <article className="p-3 mb-4">
             <div className="px-1">
-                <h3 className='mb-2 text-xl font-semibold'> {currentCase.name} </h3>
+                <h3 className='mb-2 text-xl font-semibold'>{currentCase.name}</h3>
                 {currentCase?.description ? (
                     <p>
                         {more ? currentCase.description : `${currentCase.description?.substring(0, limit)}`}
@@ -211,115 +208,116 @@ const sendNotification = async () => {
                 ) : ""}
             </div>
 
-            {/* عرض الصور المتعددة */}
             {caseImages.length > 0 ? (
-                <div className="relative mt-3">
-                    <div className={`grid gap-2 rounded-xl overflow-hidden ${
-                        caseImages.length < 2 ? 'grid-cols-1' : 'grid-cols-2'
-                    }`}>
-                        {displayedImages.map((imgUrl, index) => (
-                            <div 
-                                key={index} 
-                                onClick={() => {
-                                    if (caseImages.length >= 2) {
+                <div className="relative mt-2.5">
+                    {caseImages.length === 1 ? (
+                        <div className="relative w-full h-[450px] overflow-hidden rounded-xl bg-slate-800 flex justify-center">
+                            <Image
+                                onDoubleClick={handleDoubleReact}
+                                src={caseImages[0]}
+                                alt="case image 0"
+                                width={1200}
+                                height={900}
+                                sizes="100vw"
+                                draggable={false}
+                                className="w-full   "
+                                loading='lazy'
+                            />
+                        </div>
+                    ) : (
+                        <div className="grid gap-2 rounded-xl overflow-hidden grid-cols-2">
+                            {displayedImages.map((imgUrl, index) => (
+                                <div
+                                    key={index}
+                                    onClick={() => {
                                         setOpenGallery(true)
                                         setSelectedPost(currentCase?.id ? currentCase?.id : "")
-                                    }
-                                }}
-                                className={`relative w-full overflow-hidden bg-slate-800 rounded-lg ${
-                                    caseImages.length >= 2 ? 'cursor-pointer' : 'cursor-default'
-                                } ${
-                                    caseImages.length < 2 ? 'h-96' : 'h-48'
-                                }`}
-                            >
-                                <Image
-                                    onDoubleClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDoubleReact();
                                     }}
-                                    src={imgUrl}
-                                    alt={`case image ${index}`}
-                                    fill
-                                    draggable={false}
-                                    loading='lazy'
-                                />
-                            </div>
-                        ))}
-
-                        {/* كارت عرض المزيد الـ +N */}
-                        {hasMoreImages && (
-                            <div 
-                                onClick={() => {
-                                    setOpenGallery(true)
-                                    setSelectedPost(currentCase?.id ? currentCase?.id : "")
-                                }}
-                                className="relative w-full h-48 overflow-hidden rounded-lg bg-slate-900 border-2 border-slate-700 cursor-pointer flex flex-col items-center justify-center text-white transition hover:border-blue-500 group"
-                            >
-                                <div className="absolute inset-0 opacity-20">
+                                    className="relative w-full h-56 overflow-hidden rounded-xl bg-slate-800 cursor-pointer"
+                                >
                                     <Image
-                                        src={caseImages[2]}
-                                        alt="extra background"
+                                        onDoubleClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDoubleReact();
+                                        }}
+                                        src={imgUrl}
+                                        alt={`case image ${index}`}
                                         fill
-                                        className="group-hover:scale-105 object-cover"
+                                        draggable={false}
+                                        className="object-cover object-top"
+                                        loading='lazy'
                                     />
                                 </div>
-                                <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
-                                    <span className="text-2xl font-extrabold text-blue-400 mb-1">
-                                        +{extraImagesCount}
-                                    </span>
-                                    <span className="text-xs font-semibold tracking-wider uppercase text-gray-300">
-                                        {t("community.seeMore")}
-                                    </span>
+                            ))}
+
+                            {hasMoreImages && extraPreviewImg && (
+                                <div
+                                    onClick={() => {
+                                        setOpenGallery(true)
+                                        setSelectedPost(currentCase?.id ? currentCase?.id : "")
+                                    }}
+                                    className="relative w-full h-56 overflow-hidden rounded-xl bg-slate-900 border-2 border-dashed border-slate-600 cursor-pointer flex flex-col items-center justify-center text-white transition hover:bg-slate-800 hover:border-blue-500 group"
+                                >
+                                    <div className="absolute inset-0 opacity-25">
+                                        <Image
+                                            src={extraPreviewImg}
+                                            alt="extra background"
+                                            fill
+                                            className="object-cover group-hover:scale-105 transition duration-300"
+                                        />
+                                    </div>
+                                    <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
+                                        <span className="text-3xl font-extrabold text-blue-400 mb-1">
+                                            +{extraImagesCount}
+                                        </span>
+                                        <span className="text-xs font-semibold tracking-wider uppercase text-gray-300">
+                                            {t("community.seeMore")}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </div>
-                    
-                    {/* أزرار التفاعل (اللايك والكومنت) */}
-                    <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-md`}>
-                        <div className={`flex items-center gap-1.5`}>
+                            )}
+                        </div>
+                    )}
+
+                    <div className={`${caseImages.length === 1 ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-md`}>
+                        <div className="flex items-center gap-1.5">
                             <HeartFill
                                 className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
                                 onClick={handleReact}
                             />
-                            <span className=""> {reacts} </span>
+                            <span>{reacts}</span>
                         </div>
-                        <div className={`flex items-center gap-1.5`}>
+                        <div className="flex items-center gap-1.5">
                             <ChatDotsFill
-                                onClick={() => {
-                                    setSelectedComment(currentCase?.id ? currentCase?.id : "")
-                                }}
-                                className={`cursor-pointer`}
+                                onClick={() => setSelectedComment(currentCase?.id ? currentCase?.id : "")}
+                                className="cursor-pointer"
                             />
-                            <span className=""> {comments} </span>
+                            <span>{comments}</span>
                         </div>
                     </div>
                 </div>
             ) : (
-                /* لو مفيش صور خالص، تظهر أزرار التفاعل تحت الوصف مباشرة */
                 <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-sm`}>
-                    <div className={`flex items-center gap-1.5`}>
+                    <div className="flex items-center gap-1.5">
                         <HeartFill
                             className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
                             onClick={handleReact}
                         />
-                        <span className=""> {reacts} </span>
+                        <span>{reacts}</span>
                     </div>
-                    <div className={`flex items-center gap-1.5`}>
+                    <div className="flex items-center gap-1.5">
                         <ChatDotsFill
-                            onClick={() => {
-                                setSelectedComment(currentCase?.id ? currentCase?.id : "")
-                            }}
-                            className={`cursor-pointer`}
+                            onClick={() => setSelectedComment(currentCase?.id ? currentCase?.id : "")}
+                            className="cursor-pointer"
                         />
-                        <span className=""> {comments} </span>
+                        <span>{comments}</span>
                     </div>
                 </div>
             )}
 
             <PostComment postId={currentCase?.id ? currentCase?.id : ""} />
             <CommentForm post={currentCase} />
-            <Gallery id={currentCase?.id} images={currentCase?.images? currentCase?.images : []} />
+            <Gallery id={currentCase?.id} images={currentCase?.images ? currentCase?.images : []} />
         </article>
     )
 }

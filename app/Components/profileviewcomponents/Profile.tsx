@@ -280,10 +280,10 @@ export default function Profile({ profile }: { profile: ProfileType }) {
                     <AddFeedBack id={profile?.id} opened={openFeedBack} setOPened={setOpenedFeedBack} />
                 </article>
 
-                <article className={` flex flex-col justify-center col-span-1 md:col-span-4 p-3 rounded-2xl ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} border-b-8 border-blue-600`}>
+                {/* <article className={` flex flex-col justify-center col-span-1 md:col-span-4 p-3 rounded-2xl ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} border-b-8 border-blue-600`}>
                     <h3 className="text-3xl text-left font-bold text-blue-600 mb-2"> available appointments </h3>
                     <PatientAppointments/>
-                </article>
+                </article> */}
             </section>
 
             <section className={`mt-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} p-3 md:px-20 lg:px-40 rounded-2xl border-b-8 border-blue-600`}>

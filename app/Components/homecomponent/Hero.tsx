@@ -64,7 +64,7 @@ export default function Hero() {
     }, [])
 
     return (
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full min-h-screen py-16 pt-28 px-4 md:px-20 relative overflow-hidden">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full min-h-screen py-16 pt-28 px-4 md:px-10 relative overflow-hidden">
 
 
             {/* النصوص */}
