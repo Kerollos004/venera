@@ -18,7 +18,7 @@ export default function ProfilePost({ profile }: { profile: ProfileType }) {
         alt={profile.doctorName || 'Doctor avatar'}
         width={130}
         height={130}
-        className='rounded-full  w-20 h-20  object-center shrink-0'
+        className='rounded-full  w-20 h-20  '
         loading='lazy'
     />
                 <article>

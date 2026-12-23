@@ -12,13 +12,19 @@ self.addEventListener("push", function (event) {
     };
   }
 
+  const rawUrl = typeof data.url === "string" && data.url.startsWith("/")
+    ? data.url
+    : "/notifications";
+
   const title = data.title || "Venera";
   const options = {
     body: data.body || "",
     icon: data.icon || "/icons/icon-192x192.png",
     badge: data.badge || "/icons/icon-192x192.png",
+    tag: data.tag || undefined,
+    renotify: Boolean(data.tag),
     data: {
-      url: data.url || "/notifications",
+      url: rawUrl,
     },
     vibrate: [100, 50, 100],
   };
@@ -28,13 +34,20 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const targetUrl = event.notification?.data?.url || "/notifications";
+  const relUrl = event.notification?.data?.url || "/notifications";
+  const targetUrl = new URL(relUrl, self.location.origin).href;
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
-        if ("focus" in client) {
-          client.navigate(targetUrl);
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          try {
+            if ("navigate" in client && client.url !== targetUrl) {
+              await client.navigate(targetUrl);
+            }
+          } catch {
+            // fallback لو المتصفح رفض navigate
+          }
           return client.focus();
         }
       }

@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import * as webpush from "web-push";
 import { createClient } from "@supabase/supabase-js";
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+const privateKey = process.env.VAPID_PRIVATE_KEY;
+const subject = process.env.VAPID_SUBJECT || "mailto:admin@veneraup.com";
+
 export async function POST(req: NextRequest) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-    const privateKey = process.env.VAPID_PRIVATE_KEY;
-    const subject = process.env.VAPID_SUBJECT || "mailto:admin@veneraup.com";
-
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(
         { error: "SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing" },
@@ -27,6 +27,16 @@ export async function POST(req: NextRequest) {
     const supabaseAdmin = createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false },
     });
+
+    // تحقق اختياري/موصى به من التوكن لو بعته من الكلاينت
+    const authHeader = req.headers.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.replace("Bearer ", "").trim();
+      const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(token);
+      if (authError || !authData.user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+    }
 
     webpush.setVapidDetails(subject, publicKey, privateKey);
 
@@ -53,8 +63,8 @@ export async function POST(req: NextRequest) {
 
     if (!subs || subs.length === 0) {
       return NextResponse.json(
-        { error: "No subscriptions found for this user" },
-        { status: 404 }
+        { success: false, sentCount: 0, totalSubscriptions: 0, error: "No subscriptions found" },
+        { status: 200 }
       );
     }
 
@@ -70,16 +80,10 @@ export async function POST(req: NextRequest) {
           await webpush.sendNotification(
             {
               endpoint: sub.endpoint,
-              keys: {
-                p256dh: sub.p256dh,
-                auth: sub.auth,
-              },
+              keys: { p256dh: sub.p256dh, auth: sub.auth },
             },
             payload,
-            {
-              TTL: 86400,
-              urgency: "high",
-            }
+            { TTL: 86400, urgency: "high" }
           );
           return { endpoint: sub.endpoint, ok: true as const };
         } catch (err: unknown) {

@@ -416,5 +416,29 @@
     "description": "Get instant alerts for patient bookings and follow-ups right on your phone.",
     "later": "Later",
     "enable": "Enable"
-  }
+  },
+  "follows": {
+    "followers": "Followers",
+    "following": "Following",
+    "follow": "Follow",
+    "followingBtn": "Following",
+    "searchPlaceholder": "Search by doctor name...",
+    "noFollowers": "No followers yet",
+    "noFollowing": "Not following anyone yet",
+    "defaultDoctor": "Doctor",
+    "close": "Close"
+  },
+  "saved": {
+  "title": "Saved Cases",
+  "save": "Save",
+  "saved": "Saved",
+  "remove": "Remove from saved",
+  "empty": "No saved cases yet."
+  } ,
+
+  "library": {
+  "title": "Library",
+  "empty": "Your library is empty. Save any case or post to find it here.",
+  "loginRequired": "Sign in to view your library."
+}
 }

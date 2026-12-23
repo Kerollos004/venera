@@ -12,6 +12,7 @@ import PostComment from '../comments/PostComment'
 import "../../reacti18"
 import { useTranslation } from 'react-i18next'
 import Gallery from '../basiccomponents/Gallery'
+import SaveActionButton from './SaveActionButton'
 
 export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const [heart, setHeart] = useState(false)
@@ -70,24 +71,13 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
 
     const sendNotification = async () => {
         try {
-            if (!currentCase?.id) {
-                console.log("❌ مفيش post.id");
-                return;
-            }
+            if (!currentCase?.id) return;
 
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                console.log("❌ المستخدم مش مسجل دخول");
-                return;
-            }
+            if (!user) return;
 
             const postOwnerId = currentCase?.user_id;
-            if (!postOwnerId) {
-                console.log("❌ مفيش post.user_id");
-                return;
-            }
-
-            if (user.id === postOwnerId) return;
+            if (!postOwnerId || user.id === postOwnerId) return;
 
             const { data: senderData } = await supabase
                 .from("users")
@@ -111,7 +101,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
             }]);
 
             if (error) {
-                console.error("🔥 Supabase Insert Error:", error.message, error.details);
+                console.error("Supabase Insert Error:", error.message, error.details);
                 return;
             }
 
@@ -220,7 +210,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                                 height={900}
                                 sizes="100vw"
                                 draggable={false}
-                                className="w-full   "
+                                className="w-full"
                                 loading='lazy'
                             />
                         </div>
@@ -279,7 +269,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                         </div>
                     )}
 
-                    <div className={`${caseImages.length === 1 ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-md`}>
+                    <div className={`${caseImages.length === 1 ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-md`}>
                         <div className="flex items-center gap-1.5">
                             <HeartFill
                                 className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
@@ -294,10 +284,11 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                             />
                             <span>{comments}</span>
                         </div>
+                        <SaveActionButton postId={currentCase?.id} />
                     </div>
                 </div>
             ) : (
-                <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-sm`}>
+                <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-sm`}>
                     <div className="flex items-center gap-1.5">
                         <HeartFill
                             className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
@@ -312,6 +303,7 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                         />
                         <span>{comments}</span>
                     </div>
+                    <SaveActionButton postId={currentCase?.id} />
                 </div>
             )}
 

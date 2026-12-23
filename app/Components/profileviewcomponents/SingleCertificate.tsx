@@ -11,12 +11,13 @@ import { useTranslation } from 'react-i18next'
 import CommentForm from '../comments/CommentForm'
 import PostComment from '../comments/PostComment'
 import Gallery from '../basiccomponents/Gallery'
+import SaveActionButton from './SaveActionButton'
 
 export default function SingleCertificate({ certificate }: { certificate: postType }) {
     const [heart, setHeart] = useState(false)
     const [reacts, setReacts] = useState<number>(certificate?.likes || 0)
-    const [comments, setComments] = useState<CommentType[]>([])
     const [more, setMore] = useState<boolean>(false)
+    const [comments, setComments] = useState<CommentType[]>([])
     const limit = 150
     const { mode } = useThemeContext()
     const { setSelectedComment } = useSelectedCommentContext()
@@ -101,7 +102,6 @@ export default function SingleCertificate({ certificate }: { certificate: postTy
         getCertificateComments()
     }, [])
 
-    // نفس ترتيب صور الحالات (أول صورة + كارت +N لو أكتر من صورة)
     const hasMoreImages = certImages.length > 1;
     const displayedImages = hasMoreImages ? certImages.slice(0, 1) : certImages;
     const extraImagesCount = certImages.length - 1;
@@ -181,7 +181,7 @@ export default function SingleCertificate({ certificate }: { certificate: postTy
                         )}
                     </div>
 
-                    <div className={`${certImages.length === 1 ? 'absolute bottom-3 left-3 z-10' : 'mt-3 w-fit'} flex py-1.5 px-3.5 ${mode === "light" ? "bg-white/80 text-black backdrop-blur-md" : "bg-[#1e293b]/80 text-white backdrop-blur-md"} rounded-3xl gap-2.5 shadow-md`}>
+                    <div className={`${certImages.length === 1 ? 'absolute bottom-3 left-3 z-10' : 'mt-3 w-fit'} flex py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b]/80 text-white"} rounded-3xl gap-3 shadow-md`}>
                         <div className="flex items-center gap-1.5">
                             <HeartFill
                                 className={`cursor-pointer text-lg ${heart ? "text-red-500" : ""}`}
@@ -194,15 +194,16 @@ export default function SingleCertificate({ certificate }: { certificate: postTy
                                 onClick={() => setSelectedComment(certificate?.id ? certificate?.id : '')}
                                 className="cursor-pointer text-lg"
                             />
-                            <span>{comments?.length}</span>
+                            <span>{comments.length}</span>
                         </div>
+                        <SaveActionButton postId={certificate?.id} />
                     </div>
                 </div>
             ) : (
-                <div className={`mt-3 flex w-fit py-1.5 px-3.5 ${mode === "light" ? "bg-gray-200 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-sm`}>
+                <div className={`mt-3 flex w-fit py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-sm`}>
                     <div className="flex items-center gap-1.5">
                         <HeartFill
-                            className={`cursor-pointer text-lg ${heart ? "text-red-500" : ""}`}
+                            className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
                             onClick={handleReact}
                         />
                         <span>{reacts}</span>
@@ -212,8 +213,9 @@ export default function SingleCertificate({ certificate }: { certificate: postTy
                             onClick={() => setSelectedComment(certificate?.id ? certificate?.id : '')}
                             className="cursor-pointer text-lg"
                         />
-                        <span>{comments?.length}</span>
+                        <span>{comments.length}</span>
                     </div>
+                    <SaveActionButton postId={certificate?.id} />
                 </div>
             )}
 
@@ -221,7 +223,7 @@ export default function SingleCertificate({ certificate }: { certificate: postTy
                 <PostComment postId={certificate?.id ? certificate?.id : ""} />
                 <CommentForm post={certificate} />
             </div>
-            <Gallery id={certificate.id} images={certificate?.images ? certificate?.images : []} />
+            <Gallery id={certificate?.id} images={certificate?.images ? certificate?.images : []} />
         </div>
     )
 }

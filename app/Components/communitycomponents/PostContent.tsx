@@ -1,51 +1,80 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client"
-import React, { useEffect } from 'react'
-import { useState } from 'react'
-import { HeartFill , ChatDotsFill } from 'react-bootstrap-icons'
-import { useOpenGalleryContext, useSelectedCommentContext, useSelectedPostContext, useThemeContext } from '../assets/contexts'
-import { triggerPushNotification } from '../assets/assets'
-
+import React, { useEffect, useState } from "react"
+import { HeartFill, ChatDotsFill, BookmarkFill } from "react-bootstrap-icons"
+import { useOpenGalleryContext, useSelectedCommentContext, useSelectedPostContext, useThemeContext } from "../assets/contexts"
+import { triggerPushNotification, postType } from "../assets/assets"
 import "../../reacti18"
-import { postType  } from '../assets/assets'
-import { useTranslation } from 'react-i18next'
-import Gallery from '../basiccomponents/Gallery'
-import Image from 'next/image'
-import { supabase } from '../assets/supabase-client'
+import { useTranslation } from "react-i18next"
+import Gallery from "../basiccomponents/Gallery"
+import Image from "next/image"
+import { supabase } from "../assets/supabase-client"
 
 export default function PostContent({ post }: { post: postType }) {
     const [heart, setHeart] = useState(false)
+    const [saved, setSaved] = useState(false)
+    const [saving, setSaving] = useState(false)
+    const [savesCount, setSavesCount] = useState<number>(0)
     const [reacts, setReacts] = useState<number>(post?.likes ? post?.likes : 0)
     const [comments, setComments] = useState<number>(0)
-    const [more , setMore] = useState<boolean>(false)
+    const [more, setMore] = useState<boolean>(false)
     const { mode } = useThemeContext()
     const { setSelectedComment } = useSelectedCommentContext()
-    const limit = 150;
+    const limit = 150
     const { t } = useTranslation()
     const { setOpenGallery } = useOpenGalleryContext()
     const { setSelectedPost } = useSelectedPostContext()
 
-    // توحيد الصور في Array
     const postImages: string[] = Array.isArray(post?.images) && post.images.length > 0
         ? post.images
-        : typeof post?.images === 'string' && post.images
+        : typeof post?.images === "string" && post.images
             ? [post.images]
-            : [];
+            : []
 
     const checkUserLikeStatus = async () => {
-        if (!post?.id) return;
-        const { data: {session}, error: authErr } = await supabase.auth.getSession()
-        if (authErr || !session) {
-            return;
+        if (!post?.id) return
+        const { data: { session }, error: authErr } = await supabase.auth.getSession()
+        if (authErr || !session) return
+
+        const userId = session?.user?.id
+        if (userId) {
+            const oldLikers: string[] = post?.post_likers || []
+            setHeart(oldLikers.includes(userId))
+        }
+    }
+
+    const checkUserSavedStatus = async () => {
+        if (!post?.id) return
+        const { data: { session }, error: authErr } = await supabase.auth.getSession()
+        const userId = session?.user?.id
+
+        const countRes = await supabase
+            .from("saved_posts")
+            .select("id", { count: "exact", head: true })
+            .eq("post_id", post.id)
+
+        if (!countRes.error && typeof countRes.count === "number") {
+            setSavesCount(countRes.count)
         }
 
-        const userId = session?.user?.id;
-        if (userId) {
-            const oldLikers: string[] = post?.post_likers || [];
-            if (oldLikers.includes(userId)) {
-                setHeart(true);
-            } else {
-                setHeart(false);
+        if (authErr || !userId) {
+            setSaved(false)
+            return
+        }
+
+        const { data, error } = await supabase
+            .from("saved_posts")
+            .select("id")
+            .eq("user_id", userId)
+            .eq("post_id", post.id)
+            .maybeSingle()
+
+        if (!error) {
+            const isPostSaved = Boolean(data)
+            setSaved(isPostSaved)
+            // لو RLS مبيسمحش بقراءة count لباقي المستخدمين، على الأقل يعكس حالة المستخدم الحالي
+            if (countRes.error && isPostSaved) {
+                setSavesCount((prev) => Math.max(prev, 1))
             }
         }
     }
@@ -53,108 +82,91 @@ export default function PostContent({ post }: { post: postType }) {
     useEffect(() => {
         if (post?.id) {
             checkUserLikeStatus()
+            checkUserSavedStatus()
         }
     }, [post?.post_likers, post?.id])
 
-    // دالة جلب عدد التعليقات مع حماية كاملة ضد الـ undefined
     const handleDisplayPostComments = async () => {
-        if (!post?.id) return; // حماية ضد الـ 400 Bad Request
+        if (!post?.id) return
 
         const { data, error } = await supabase
             .from("comments")
-            .select("*") 
-            .eq("post_id", post.id)    
+            .select("*")
+            .eq("post_id", post.id)
 
         if (error) {
-            console.log("error in getting post comments", error.message);
-            return;
+            console.log("error in getting post comments", error.message)
+            return
         }
         if (data) {
-            setComments(data.length);
+            setComments(data.length)
         }
     }
 
     useEffect(() => {
         if (post?.id) {
-            handleDisplayPostComments();
+            handleDisplayPostComments()
         }
-    }, [post?.id]); 
+    }, [post?.id])
 
-const sendNotification = async () => {
-  try {
-    if (!post?.id) {
-      console.log("❌ مفيش post.id");
-      return;
+    const sendNotification = async () => {
+        try {
+            if (!post?.id) return
+
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) return
+
+            const postOwnerId = post?.user_id
+            if (!postOwnerId || user.id === postOwnerId) return
+
+            const { data: senderData } = await supabase
+                .from("users")
+                .select("doctorName")
+                .eq("id", user.id)
+                .maybeSingle()
+
+            const senderName = senderData?.doctorName || "أحد الأطباء"
+            const notifTitle = "إعجاب جديد ❤️"
+            const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${post.name || "الخاص بك"}"`
+            const notifUrl = "/feed"
+
+            const { error } = await supabase.from("notifications").insert([{
+                user_id: postOwnerId,
+                post_id: post.id,
+                title: notifTitle,
+                body: notifBody,
+                url: notifUrl,
+                type: "like",
+                is_read: false,
+            }])
+
+            if (error) {
+                console.error("Supabase Insert Error:", error.message, error.details)
+                return
+            }
+
+            await triggerPushNotification({
+                userId: postOwnerId,
+                title: notifTitle,
+                message: notifBody,
+                url: notifUrl,
+            })
+        } catch (err) {
+            console.error("Error sending notification:", err)
+        }
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      console.log("❌ المستخدم مش مسجل دخول");
-      return;
-    }
-
-    const postOwnerId = post?.user_id;
-    if (!postOwnerId) {
-      console.log("❌ مفيش post.user_id");
-      return;
-    }
-
-    // لو المستخدم بيعمل لايك على بوست نفسه، مش لازم يبعت لنفسه إشعار (احذف السطر ده لو عايز يوصلك للتجربة)
-    if (user.id === postOwnerId) return;
-
-    const { data: senderData } = await supabase
-      .from("users")
-      .select("doctorName")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const senderName = senderData?.doctorName || "أحد الأطباء";
-    const notifTitle = "إعجاب جديد ❤️";
-    const notifBody = `قام ${senderName} بالإعجاب بمنشورك "${post.name || "الخاص بك"}"`;
-    const notifUrl = "/feed";
-
-    const { error } = await supabase.from("notifications").insert([{
-      user_id: postOwnerId,
-      post_id: post.id,
-      title: notifTitle,
-      body: notifBody,
-      url: notifUrl,
-      type: "like",
-      is_read: false,
-    }]);
-
-    if (error) {
-      console.error("🔥 Supabase Insert Error:", error.message, error.details);
-      return;
-    }
-
-    await triggerPushNotification({
-      userId: postOwnerId,
-      title: notifTitle,
-      message: notifBody,
-      url: notifUrl,
-    });
-  } catch (err) {
-    console.error("Error sending notification:", err);
-  }
-};
-
-    // دالة تحديث قائمة الليك 
     const handleAddLikeOwner = async (willBeLiked: boolean) => {
-        if (!post?.id) return;
+        if (!post?.id) return
         const { data: owner, error: authErr } = await supabase.auth.getUser()
-        if (authErr || !owner.user) {
-            return;
-        }
+        if (authErr || !owner.user) return
+
         const ownerId = owner.user.id
         const oldLovers: string[] = post?.post_likers ? post.post_likers : []
-        
-        let updatedLovers: string[];
-        if (willBeLiked) {
-            updatedLovers = Array.from(new Set([...oldLovers, ownerId]));
-        } else {
-            updatedLovers = oldLovers.filter(id => id !== ownerId);
-        }
+
+        const updatedLovers = willBeLiked
+            ? Array.from(new Set([...oldLovers, ownerId]))
+            : oldLovers.filter((id) => id !== ownerId)
 
         const { error: updateErr } = await supabase
             .from("posts")
@@ -162,65 +174,155 @@ const sendNotification = async () => {
             .eq("id", post.id)
 
         if (updateErr) {
-            console.log("error in updating like owner", updateErr.message);
+            console.log("error in updating like owner", updateErr.message)
         }
     }
 
     const handleReact = async () => {
-        if (!post?.id) return;
-        const willBeLiked = !heart;
-        setHeart(willBeLiked);
-        const newCount = willBeLiked ? reacts + 1 : reacts - 1;
-        setReacts(newCount);
+        if (!post?.id) return
+        const willBeLiked = !heart
+        setHeart(willBeLiked)
+        const newCount = willBeLiked ? reacts + 1 : reacts - 1
+        setReacts(newCount)
 
         const { error } = await supabase
             .from("posts")
             .update({ likes: newCount })
-            .eq("id", post.id);
-        
-        await handleAddLikeOwner(willBeLiked);
+            .eq("id", post.id)
+
+        await handleAddLikeOwner(willBeLiked)
 
         if (willBeLiked) {
-            await sendNotification();
+            await sendNotification()
         }
 
         if (error) {
-            console.log("error in adding like", error.message);
+            console.log("error in adding like", error.message)
         }
     }
-    
+
     const handleDoubleReact = async () => {
-        if (!post?.id || heart) return; 
-        setHeart(true);
-        const newCount = reacts + 1;
-        setReacts(newCount);
+        if (!post?.id || heart) return
+        setHeart(true)
+        const newCount = reacts + 1
+        setReacts(newCount)
 
         const { error } = await supabase
             .from("posts")
             .update({ likes: newCount })
-            .eq("id", post.id);
-        
+            .eq("id", post.id)
+
         if (error) {
-            console.log("error in adding like", error.message);
+            console.log("error in adding like", error.message)
         }
-        await handleAddLikeOwner(true);
-        await sendNotification(); 
+        await handleAddLikeOwner(true)
+        await sendNotification()
     }
 
-const hasMoreImages = postImages.length > 1;
-const displayedImages = hasMoreImages ? postImages.slice(0, 1) : postImages;
-const extraImagesCount = postImages.length - 1
+    const handleSave = async () => {
+        if (!post?.id || saving) return
+
+        const { data: { session }, error: authErr } = await supabase.auth.getSession()
+        const userId = session?.user?.id
+        if (authErr || !userId) {
+            console.log("error in saving post: user not authenticated")
+            return
+        }
+
+        setSaving(true)
+        const willBeSaved = !saved
+        const prevCount = savesCount
+        setSaved(willBeSaved)
+        setSavesCount(willBeSaved ? prevCount + 1 : Math.max(0, prevCount - 1))
+
+        try {
+            if (willBeSaved) {
+                const { error } = await supabase.from("saved_posts").insert({
+                    user_id: userId,
+                    post_id: post.id,
+                })
+                if (error) throw error
+            } else {
+                const { error } = await supabase
+                    .from("saved_posts")
+                    .delete()
+                    .eq("user_id", userId)
+                    .eq("post_id", post.id)
+                if (error) throw error
+            }
+        } catch (err) {
+            console.log("error in saving post", err)
+            setSaved(!willBeSaved)
+            setSavesCount(prevCount)
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const hasMoreImages = postImages.length > 1
+    const displayedImages = hasMoreImages ? postImages.slice(0, 1) : postImages
+    const extraImagesCount = postImages.length - 1
+    const extraPreviewImage = postImages[2] ?? postImages[1] ?? postImages[0]
+
+    const reactionBar = (hasSingleImage: boolean) => (
+        <div
+            className={`${
+                hasSingleImage ? "absolute bottom-4 left-4 z-10" : "mt-3 w-fit"
+            } flex py-2 px-4 ${
+                mode === "light" ? "bg-gray-300 text-black" : "bg-[#101620] text-white"
+            } rounded-3xl gap-3 shadow-md`}
+        >
+            <div className="flex items-center gap-1.5">
+                <HeartFill
+                    className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
+                    onClick={handleReact}
+                />
+                <span>{reacts}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+                <ChatDotsFill
+                    onClick={() => {
+                        setSelectedComment(post?.id ? post.id : "")
+                    }}
+                    className="cursor-pointer"
+                />
+                <span>{comments}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+                <button
+                    type="button"
+                    disabled={saving}
+                    onClick={handleSave}
+                    aria-label={saved ? t("saved.remove") : t("saved.save")}
+                    className="cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                >
+                    <BookmarkFill
+                        className={
+                            saved
+                                ? "text-blue-600"
+                                : mode === "light"
+                                    ? "text-black"
+                                    : "text-white"
+                        }
+                    />
+                    <span>{savesCount}</span>
+                </button>
+            </div>
+        </div>
+    )
 
     return (
-        <div className=''>
+        <div className="">
             <div className="">
-                <h3 className='mb-2.5 text-3xl'> {post?.name} </h3>
+                <h3 className="mb-2.5 text-3xl">{post?.name}</h3>
                 <p className="mb-2.5">
                     {more ? post?.description : `${post?.description?.substring(0, limit)}`}
-                    
+
                     {(post?.description?.length ?? 0) > limit && (
-                        <span 
-                            onClick={() => setMore(!more)} 
+                        <span
+                            onClick={() => setMore(!more)}
                             className="text-blue-500 cursor-pointer font-bold ml-2 hover:underline"
                         >
                             {more ? t("community.seeLess") : t("community.seeMore")}
@@ -229,17 +331,18 @@ const extraImagesCount = postImages.length - 1
                 </p>
             </div>
 
-            {/* عرض الصور والأيقونات */}
             {postImages.length > 0 ? (
-                <div className="relative mt-2.5"> 
-                    <div className={`grid gap-2 rounded-xl overflow-hidden ${
-                        postImages.length === 1 ? 'grid-cols-1' : 'grid-cols-2' 
-                    }`}>
+                <div className="relative mt-2.5">
+                    <div
+                        className={`grid gap-2 rounded-xl overflow-hidden ${
+                            postImages.length === 1 ? "grid-cols-1" : "grid-cols-2"
+                        }`}
+                    >
                         {displayedImages.map((imgUrl, index) => (
-                            <div 
-                                key={index} 
+                            <div
+                                key={index}
                                 className={`relative w-full overflow-hidden rounded-xl bg-slate-800 ${
-                                    postImages.length === 1 ? 'h-[400px]' : 'h-56'
+                                    postImages.length === 1 ? "h-[400px]" : "h-56"
                                 }`}
                             >
                                 <Image
@@ -248,13 +351,13 @@ const extraImagesCount = postImages.length - 1
                                     alt={`post image ${index}`}
                                     fill
                                     draggable={false}
-                                    loading='lazy'
+                                    loading="lazy"
                                 />
                             </div>
                         ))}
 
-                        {hasMoreImages && (
-                            <div 
+                        {hasMoreImages && extraPreviewImage && (
+                            <div
                                 onClick={() => {
                                     setOpenGallery(true)
                                     setSelectedPost(post?.id ? post.id : "")
@@ -263,7 +366,7 @@ const extraImagesCount = postImages.length - 1
                             >
                                 <div className="absolute inset-0 opacity-20">
                                     <Image
-                                        src={postImages[2]}
+                                        src={extraPreviewImage}
                                         alt="background extra"
                                         fill
                                     />
@@ -279,51 +382,14 @@ const extraImagesCount = postImages.length - 1
                             </div>
                         )}
                     </div>
-                    
-                    <div className={`${postImages.length === 1 ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#101620] text-white"} rounded-3xl gap-2.5 shadow-md`}>
-                        <div className={`flex items-center gap-1.5`}>
-                            <HeartFill
-                                className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
-                                onClick={async () => {
-                                    await handleReact()
-                                }}
-                            />
-                            <span> {reacts} </span>
-                        </div>
-                        <div className={`flex items-center gap-1.5`}>
-                            <ChatDotsFill 
-                                onClick={() => {
-                                    setSelectedComment(post?.id ? post.id : '')
-                                }}
-                                className={`cursor-pointer`}
-                            />
-                            <span> {comments} </span>
-                        </div>
-                    </div>
+
+                    {reactionBar(postImages.length === 1)}
                 </div>
             ) : (
-                <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#101620] text-white"} rounded-3xl gap-2.5 shadow-sm`}>
-                    <div className={`flex items-center gap-1.5`}>
-                        <HeartFill
-                            className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
-                            onClick={async () => {
-                                await handleReact()
-                            }}
-                        />
-                        <span> {reacts} </span>
-                    </div>
-                    <div className={`flex items-center gap-1.5`}>
-                        <ChatDotsFill 
-                            onClick={() => {
-                                setSelectedComment(post?.id ? post.id : '')
-                            }}
-                            className={`cursor-pointer`}
-                        />
-                        <span> {comments} </span>
-                    </div>
-                </div>
+                reactionBar(false)
             )}
-            <Gallery id={post?.id ? post.id : ''} images={post?.images ? post.images : []}/>
+
+            <Gallery id={post?.id ? post.id : ""} images={post?.images ? post.images : []} />
         </div>
     )
 }

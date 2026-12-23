@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import CommentForm from '../comments/CommentForm'
 import PostComment from '../comments/PostComment'
 import Gallery from '../basiccomponents/Gallery'
+import SaveActionButton from './SaveActionButton'
 
 export default function SingleAchievement({ achievement }: { achievement: postType }) {
     const [heart, setHeart] = useState(false)
@@ -251,7 +252,7 @@ export default function SingleAchievement({ achievement }: { achievement: postTy
                         )}
                     </div>
 
-                    <div className={`${achievementImages.length === 1 ? 'absolute bottom-3 left-3 z-10' : 'mt-3 w-fit'} flex py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b]/80 text-white"} rounded-3xl gap-2.5 shadow-md`}>
+                    <div className={`${achievementImages.length === 1 ? 'absolute bottom-3 left-3 z-10' : 'mt-3 w-fit'} flex py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b]/80 text-white"} rounded-3xl gap-3 shadow-md`}>
                         <div className="flex items-center gap-1.5">
                             <HeartFill
                                 className={`cursor-pointer text-lg ${heart ? "text-red-500" : ""}`}
@@ -266,10 +267,11 @@ export default function SingleAchievement({ achievement }: { achievement: postTy
                             />
                             <span>{comments.length}</span>
                         </div>
+                        <SaveActionButton postId={achievement?.id} />
                     </div>
                 </div>
             ) : (
-                <div className={`mt-3 flex w-fit py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-2.5 shadow-sm`}>
+                <div className={`mt-3 flex w-fit py-1.5 px-3.5 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-sm`}>
                     <div className="flex items-center gap-1.5">
                         <HeartFill
                             className={`cursor-pointer text-lg ${heart ? "text-red-500" : ""}`}
@@ -284,6 +286,7 @@ export default function SingleAchievement({ achievement }: { achievement: postTy
                         />
                         <span>{comments.length}</span>
                     </div>
+                    <SaveActionButton postId={achievement?.id} />
                 </div>
             )}
 
