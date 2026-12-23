@@ -3,7 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../assets/supabase-client";
+
 const DELAY_SECONDS = 5;
+const DISMISS_KEY = "venera_push_dismissed_until";
+const DISMISS_HOURS = 24;
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -14,6 +17,35 @@ function urlBase64ToUint8Array(base64String: string) {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
+}
+
+async function syncSubscriptionToDb(subscription: PushSubscription, userId: string) {
+  const jsonSub = subscription.toJSON();
+  const endpoint = jsonSub.endpoint;
+  const p256dh = jsonSub.keys?.p256dh;
+  const auth = jsonSub.keys?.auth;
+
+  if (!endpoint || !p256dh || !auth || !userId) return;
+
+  const { data: existing } = await supabase
+    .from("push_subscriptions")
+    .select("id")
+    .eq("endpoint", endpoint)
+    .maybeSingle();
+
+  if (existing?.id) {
+    await supabase
+      .from("push_subscriptions")
+      .update({ user_id: userId, p256dh, auth })
+      .eq("id", existing.id);
+  } else {
+    await supabase.from("push_subscriptions").insert({
+      user_id: userId,
+      endpoint,
+      p256dh,
+      auth,
+    });
+  }
 }
 
 export default function PushPermissionPopup() {
@@ -29,21 +61,32 @@ export default function PushPermissionPopup() {
       if (typeof window === "undefined") return;
       if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
 
-      // لو الإذن متفعل بالفعل أو مرفوض نهائي، متظهرش البوب أب تاني
-      if (Notification.permission === "granted" || Notification.permission === "denied") {
-        return;
-      }
+      if (Notification.permission === "denied") return;
 
-      // تأكد من تسجيل Service Worker
+      let registration: ServiceWorkerRegistration | null = null;
       try {
-        await navigator.serviceWorker.register("/sw.js");
+        registration = await navigator.serviceWorker.register("/sw.js");
       } catch (err) {
         console.error("SW registration failed:", err);
       }
 
-      // لو المستخدم مسجل دخول وعنده اشتراك بالفعل في قاعدة البيانات، متظهرش تاني
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData?.user?.id;
+
+      // لو الإذن متفعل بالفعل، حاول مزامنة الاشتراك الحالي في الخلفية
+      if (Notification.permission === "granted") {
+        if (userId && registration) {
+          const existingSub = await registration.pushManager.getSubscription();
+          if (existingSub) {
+            await syncSubscriptionToDb(existingSub, userId);
+          }
+        }
+        return;
+      }
+
+      // احترام تأجيل "لاحقاً"
+      const dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) || "0");
+      if (dismissedUntil > Date.now()) return;
 
       if (userId) {
         const { data: existingSub } = await supabase
@@ -66,11 +109,27 @@ export default function PushPermissionPopup() {
 
     checkShouldShow();
 
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") {
+        checkShouldShow();
+      }
+    });
+
     return () => {
       isMounted = false;
       if (timer) clearTimeout(timer);
+      authListener.subscription.unsubscribe();
     };
   }, []);
+
+  function handleDismiss() {
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_HOURS * 60 * 60 * 1000));
+    } catch {
+      // تجاهل لو storage مقفول
+    }
+    setOpen(false);
+  }
 
   async function handleEnable() {
     if (loading) return;
@@ -86,7 +145,7 @@ export default function PushPermissionPopup() {
 
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        setOpen(false);
+        handleDismiss();
         return;
       }
 
@@ -100,34 +159,11 @@ export default function PushPermissionPopup() {
         });
       }
 
-      const jsonSub = subscription.toJSON();
-      const endpoint = jsonSub.endpoint;
-      const p256dh = jsonSub.keys?.p256dh;
-      const auth = jsonSub.keys?.auth;
-
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData?.user?.id;
 
-      if (endpoint && p256dh && auth && userId) {
-        const { data: existing } = await supabase
-          .from("push_subscriptions")
-          .select("id")
-          .eq("endpoint", endpoint)
-          .maybeSingle();
-
-        if (existing?.id) {
-          await supabase
-            .from("push_subscriptions")
-            .update({ user_id: userId, p256dh, auth })
-            .eq("id", existing.id);
-        } else {
-          await supabase.from("push_subscriptions").insert({
-            user_id: userId,
-            endpoint,
-            p256dh,
-            auth,
-          });
-        }
+      if (userId) {
+        await syncSubscriptionToDb(subscription, userId);
       }
 
       setOpen(false);
@@ -173,7 +209,7 @@ export default function PushPermissionPopup() {
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={handleDismiss}
           style={{
             padding: "8px 12px",
             borderRadius: "10px",
