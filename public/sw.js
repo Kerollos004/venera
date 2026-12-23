@@ -1,35 +1,47 @@
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener("push", function (event) {
-  if (!event.data) return;
-
-  let data = {};
-  try {
-    data = event.data.json();
-  } catch {
-    data = {
-      title: "Venera",
-      body: event.data.text() || "لديك إشعار جديد",
-      url: "/notifications",
-    };
-  }
-
-  const rawUrl = typeof data.url === "string" && data.url.startsWith("/")
-    ? data.url
-    : "/notifications";
-
-  const title = data.title || "Venera";
-  const options = {
-    body: data.body || "",
-    icon: data.icon || "/icons/icon-192x192.png",
-    badge: data.badge || "/icons/icon-192x192.png",
-    tag: data.tag || undefined,
-    renotify: Boolean(data.tag),
-    data: {
-      url: rawUrl,
-    },
-    vibrate: [100, 50, 100],
+  let data = {
+    title: "Venera",
+    body: "لديك إشعار جديد",
+    url: "/notifications",
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      data = { ...data, ...parsed };
+    } catch {
+      data.body = event.data.text() || data.body;
+    }
+  }
+
+  const rawUrl =
+    typeof data.url === "string" && data.url.startsWith("/")
+      ? data.url
+      : "/notifications";
+
+  const options = {
+    body: data.body,
+    data: { url: rawUrl },
+    vibrate: [200, 100, 200],
+  };
+
+  // نضيف الأيقونة فقط لو متبعتة أو متأكدين إنها موجودة
+  if (data.icon) options.icon = data.icon;
+  if (data.badge) options.badge = data.badge;
+  if (data.tag) {
+    options.tag = data.tag;
+    options.renotify = true;
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
 self.addEventListener("notificationclick", function (event) {
@@ -45,9 +57,7 @@ self.addEventListener("notificationclick", function (event) {
             if ("navigate" in client && client.url !== targetUrl) {
               await client.navigate(targetUrl);
             }
-          } catch {
-            // fallback لو المتصفح رفض navigate
-          }
+          } catch {}
           return client.focus();
         }
       }
