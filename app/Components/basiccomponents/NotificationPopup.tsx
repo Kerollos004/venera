@@ -27,24 +27,20 @@ async function syncSubscriptionToDb(subscription: PushSubscription, userId: stri
 
   if (!endpoint || !p256dh || !auth || !userId) return;
 
-  const { data: existing } = await supabase
+  const { error } = await supabase
     .from("push_subscriptions")
-    .select("id")
-    .eq("endpoint", endpoint)
-    .maybeSingle();
+    .upsert(
+      {
+        user_id: userId,
+        endpoint,
+        p256dh,
+        auth,
+      },
+      { onConflict: "endpoint" }
+    );
 
-  if (existing?.id) {
-    await supabase
-      .from("push_subscriptions")
-      .update({ user_id: userId, p256dh, auth })
-      .eq("id", existing.id);
-  } else {
-    await supabase.from("push_subscriptions").insert({
-      user_id: userId,
-      endpoint,
-      p256dh,
-      auth,
-    });
+  if (error) {
+    console.error("Failed to sync push subscription:", error.message);
   }
 }
 
@@ -60,7 +56,6 @@ export default function PushPermissionPopup() {
     async function checkShouldShow() {
       if (typeof window === "undefined") return;
       if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
-
       if (Notification.permission === "denied") return;
 
       let registration: ServiceWorkerRegistration | null = null;
@@ -73,18 +68,36 @@ export default function PushPermissionPopup() {
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData?.user?.id;
 
-      // لو الإذن متفعل بالفعل، حاول مزامنة الاشتراك الحالي في الخلفية
+      // لو الإذن متفعل بالفعل، أعد المزامنة لو الاشتراك اتمسح من الداتا بيز
       if (Notification.permission === "granted") {
         if (userId && registration) {
-          const existingSub = await registration.pushManager.getSubscription();
-          if (existingSub) {
-            await syncSubscriptionToDb(existingSub, userId);
+          const { data: existingSub } = await supabase
+            .from("push_subscriptions")
+            .select("id")
+            .eq("user_id", userId)
+            .limit(1);
+
+          let sub = await registration.pushManager.getSubscription();
+          const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+          if (!sub && vapidPublicKey) {
+            try {
+              sub = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+              });
+            } catch (err) {
+              console.error("Failed to resubscribe push:", err);
+            }
+          }
+
+          if (sub && (!existingSub || existingSub.length === 0)) {
+            await syncSubscriptionToDb(sub, userId);
           }
         }
         return;
       }
 
-      // احترام تأجيل "لاحقاً"
       const dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) || "0");
       if (dismissedUntil > Date.now()) return;
 
