@@ -5,7 +5,9 @@
     "pricing": "plans",
     "login": "login",
     "my_clinics": "my clinics",
-    "add_clinic": "add clinic"
+    "add_clinic": "add clinic",
+    "logout":" logout"
+
   },
   "hero": {
     "badge": "The Premier Medical Ecosystem",
@@ -440,5 +442,24 @@
   "title": "Library",
   "empty": "Your library is empty. Save any case or post to find it here.",
   "loginRequired": "Sign in to view your library."
-}
+} ,
+
+"notifications": {
+    "title": "Notifications",
+    "subtitle_unread": "{{count}} unread notifications",
+    "subtitle_all_read": "All notifications are read",
+    "subtitle_guest": "Sign in to view your notifications",
+    "mark_all_read": "Mark all as read",
+    "empty": "No notifications yet.",
+    "login_required": "Please sign in to see your notifications.",
+    "login_cta": "Sign in",
+    "unread_badge_aria": "Unread",
+    "time": {
+      "now": "Just now",
+      "minutes": "{{count}}m ago",
+      "hours": "{{count}}h ago",
+      "days": "{{count}}d ago"
+    }
+  }
+  
 }

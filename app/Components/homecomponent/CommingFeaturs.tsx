@@ -1,9 +1,47 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
+import Image, { StaticImageData } from "next/image"
 import { useTranslation } from "react-i18next"
 import { useThemeContext } from "../assets/contexts"
 import { motion, Variants } from "motion/react"
 import { CalendarCheck, FileMedical, Cart3 } from "react-bootstrap-icons"
+
+// غيّر المسارات دي لصور التحديثات الحقيقية عندك
+import bookingsImg from "../../../public/images/Gemini_Generated_Image_aea5739506e897d3.jpeg"
+import recordsImg from "../../../public/images/Gemini_Generated_Image_f345852f34f5276a.jpeg"
+import storeImg from "../../../public/images/Gemini_Generated_Image_81e739c3c208dbd7.jpeg"
+
+type UpdateItem = {
+    key: "f1" | "f2" | "f3"
+    image: string | StaticImageData
+    Icon: typeof CalendarCheck
+    fallbackTitle: string
+    fallbackDesc: string
+}
+
+const updatesData: UpdateItem[] = [
+    {
+        key: "f1",
+        image: bookingsImg,
+        Icon: CalendarCheck,
+        fallbackTitle: "نظام حجز العيادات الذكي",
+        fallbackDesc: "إدارة مواعيد المرضى، الحجوزات، وتنظيم جدول العيادة بكل سهولة وبدون أي زحمة.",
+    },
+    {
+        key: "f2",
+        image: recordsImg,
+        Icon: FileMedical,
+        fallbackTitle: "الملف الطبي الذكي للحالات",
+        fallbackDesc: "أرشفة الأشعة، صور الحالات، وخطط العلاج في مكان واحد مشفر وآمن تماماً.",
+    },
+    {
+        key: "f3",
+        image: storeImg,
+        Icon: Cart3,
+        fallbackTitle: "متجر مستلزمات الأسنان (Dental Store)",
+        fallbackDesc: "اطلب كل خامات ومعدات عيادتك بضغطة زر وبأفضل العروض والأسعار لحد باب العيادة.",
+    },
+]
 
 export default function UpcomingUpdates() {
     const { mode } = useThemeContext()
@@ -16,20 +54,26 @@ export default function UpcomingUpdates() {
             opacity: 1,
             y: 0,
             transition: {
-                staggerChildren: 0.2,
-                type: "spring",     
-                stiffness: 100 
-            }
-        }
+                staggerChildren: 0.16,
+                type: "spring",
+                stiffness: 100,
+            },
+        },
     }
 
     const boxVariants: Variants = {
-        hidden: { opacity: 0, y: 25 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+        hidden: { opacity: 0, y: 24 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.45, ease: "easeOut" },
+        },
     }
 
+    const soonBadge = t("hero.status_soon", { defaultValue: "قريباً" })
+
     return (
-        <section className="px-3.5 md:px-10 py-5 pb-12 relative overflow-hidden">
+        <section className="px-3.5 md:px-10 py-8 pb-14 relative overflow-hidden">
             {/* عنوان القسم */}
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
@@ -41,76 +85,64 @@ export default function UpcomingUpdates() {
                 <h3 className="text-3xl md:text-4xl font-black text-blue-600 tracking-tight">
                     {t("upcoming_updates.section_title") || "إيه اللي جاهز وجاي في الطريق؟"}
                 </h3>
-                <p className={`mt-2 text-base md:text-lg max-w-2xl ${isLight ? "text-black" : "text-white"}`}>
+                <p className={`mt-2 text-base md:text-lg max-w-2xl ${isLight ? "text-slate-700" : "text-slate-300"}`}>
                     {t("upcoming_updates.section_subtitle") || "بنطور منظومة متكاملة تخدم طبيب الأسنان والعيادة من مكان واحد."}
                 </p>
             </motion.div>
 
-            {/* الكروت الحركية */}
-            <motion.article
+            {/* الكروت */}
+            <motion.div
                 variants={boxsVariants}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ amount: 0.3, once: true }}
+                viewport={{ amount: 0.25, once: true }}
                 className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
             >
-                {/* كارت 1: حجوزات العيادات */}
-                <motion.article 
-                    variants={boxVariants} 
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    className={`p-6 rounded-3xl border-t-6 border-blue-600 shadow-lg transition-all duration-300 ${
-                        isLight ? "bg-gray-300 text-black " : "bg-[#1e293b] text-white shadow-black/40"
-                    }`}
-                >
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white text-2xl shadow-md shadow-blue-600/30">
-                        <CalendarCheck />
-                    </div>
-                    <h3 className="text-3xl font-bold mb-2.5 text-blue-600">
-                        {t("upcoming_updates.features.f1.title") || "نظام حجز العيادات الذكي"}
-                    </h3>
-                    <p className={`leading-relaxed ${isLight ? "text-black" : "text-white"}`}>
-                        {t("upcoming_updates.features.f1.desc") || "إدارة مواعيد المرضى، الحجوزات، وتنظيم جدول العيادة بكل سهولة وبدون أي زحمة."}
-                    </p>
-                </motion.article>
+                {updatesData.map(({ key, image, Icon, fallbackTitle, fallbackDesc }) => {
+                    const title = t(`upcoming_updates.features.${key}.title`, { defaultValue: fallbackTitle })
+                    const desc = t(`upcoming_updates.features.${key}.desc`, { defaultValue: fallbackDesc })
 
-                {/* كارت 2: الملف الطبي الذكي */}
-                <motion.article 
-                    variants={boxVariants} 
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    className={`p-6 rounded-3xl border-t-6 border-blue-600 shadow-lg transition-all duration-300 ${
-                        isLight ? "bg-gray-300 text-black " : "bg-[#1e293b] text-white "
-                    }`}
-                >
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white text-2xl shadow-md shadow-blue-600/30">
-                        <FileMedical />
-                    </div>
-                    <h3 className="text-3xl font-bold mb-2.5 text-blue-600">
-                        {t("upcoming_updates.features.f2.title") || "الملف الطبي الذكي للحالات"}
-                    </h3>
-                    <p className={` leading-relaxed ${isLight ? "text-black" : "text-white"}`}>
-                        {t("upcoming_updates.features.f2.desc") || "أرشفة الأشعة، صور الحالات، وخطط العلاج في مكان واحد مشفر وآمن تماماً."}
-                    </p>
-                </motion.article>
+                    return (
+                        <motion.article
+                            key={key}
+                            variants={boxVariants}
+                            whileHover={{ y: -5 }}
+                            className={`relative flex flex-col justify-end h-96 w-full rounded-2xl overflow-hidden transition-all duration-300 border border-blue-500/20 group ${
+                                isLight
+                                    ? "shadow-md hover:shadow-xl bg-slate-100"
+                                    : "shadow-lg shadow-black/40 hover:shadow-blue-900/25 bg-[#0f172a]"
+                            }`}
+                        >
+                            <Image
+                                src={image}
+                                alt={title}
+                                fill
+                                className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                            />
 
-                {/* كارت 3: متجر الأسنان Dental Store */}
-                <motion.article 
-                    variants={boxVariants} 
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    className={`p-6 rounded-3xl border-t-6 border-blue-600 shadow-lg transition-all duration-300 ${
-                        isLight ? "bg-gray-300 text-black " : "bg-[#1e293b] text-white "
-                    }`}
-                >
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white text-2xl shadow-md shadow-blue-600/30">
-                        <Cart3 />
-                    </div>
-                    <h3 className="text-3xl font-bold mb-2.5 text-blue-600">
-                        {t("upcoming_updates.features.f3.title") || "متجر مستلزمات الأسنان (Dental Store)"}
-                    </h3>
-                    <p className={` leading-relaxed ${isLight ? "text-black" : "text-white"}`}>
-                        {t("upcoming_updates.features.f3.desc") || "اطلب كل خامات ومعدات عيادتك بضغطة زر وبأفضل العروض والأسعار لحد باب العيادة."}
-                    </p>
-                </motion.article>
-            </motion.article>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/15 transition-opacity duration-300 group-hover:from-black" />
+
+                            <div className="absolute top-4 inset-x-4 z-10 flex items-center justify-between">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/90 text-white text-lg shadow-md shadow-blue-600/30 backdrop-blur-sm">
+                                    <Icon />
+                                </span>
+                                <span className="text-xs font-semibold text-blue-200 bg-slate-950/75 px-3 py-1 rounded-full border border-blue-400/30 backdrop-blur-sm">
+                                    {soonBadge}
+                                </span>
+                            </div>
+
+                            <div className="relative z-10 p-5 flex flex-col items-center text-center w-full">
+                                <h3 className="text-xl font-bold w-full text-white drop-shadow-md">
+                                    {title}
+                                </h3>
+                                <p className="text-xs sm:text-sm mt-2 text-slate-200/90 leading-relaxed line-clamp-3 max-w-sm">
+                                    {desc}
+                                </p>
+                            </div>
+                        </motion.article>
+                    )
+                })}
+            </motion.div>
         </section>
     )
 }

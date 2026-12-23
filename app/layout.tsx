@@ -14,7 +14,7 @@ import AddClinicForm from "./Components/clincsComponents/AddClinicForm";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://veneraup.com"),
-  title: "Veneraup - فينيرا أب | نظام حجز وإدارة العيادات والمواعيد",
+  title: "Veneraup ",
   description: "منصة فينيرا أب (Veneraup) المتكاملة لحجز المواعيد وإدارة العيادات والملفات الطبية بسهولة.",
   keywords: ["Veneraup", "فينيرا", "فينيرا أب", "حجز مواعيد", "إدارة عيادات"],
   alternates: {
