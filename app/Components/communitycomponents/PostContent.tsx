@@ -10,6 +10,14 @@ import Gallery from "../basiccomponents/Gallery"
 import Image from "next/image"
 import { supabase } from "../assets/supabase-client"
 
+type PostClinicalMeta = {
+    specialty?: string
+    teethFdi?: string[]
+    materials?: string[]
+    shade?: string
+    seekSecondOpinion?: boolean
+}
+
 export default function PostContent({ post }: { post: postType }) {
     const [heart, setHeart] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -24,6 +32,16 @@ export default function PostContent({ post }: { post: postType }) {
     const { t } = useTranslation()
     const { setOpenGallery } = useOpenGalleryContext()
     const { setSelectedPost } = useSelectedPostContext()
+
+    const isLight = mode === "light"
+
+    const clinicalMeta = (post as postType & { clinical_meta?: PostClinicalMeta | null })?.clinical_meta
+    const specialty = clinicalMeta?.specialty?.trim()
+    const shade = clinicalMeta?.shade?.trim()
+    const materials = Array.isArray(clinicalMeta?.materials) ? clinicalMeta.materials.filter(Boolean) : []
+    const teeth = Array.isArray(clinicalMeta?.teethFdi) ? clinicalMeta.teethFdi.filter(Boolean) : []
+    const seekSecondOpinion = Boolean(clinicalMeta?.seekSecondOpinion)
+    const hasClinicalMeta = Boolean(specialty || shade || materials.length > 0 || teeth.length > 0 || seekSecondOpinion)
 
     const postImages: string[] = Array.isArray(post?.images) && post.images.length > 0
         ? post.images
@@ -72,7 +90,6 @@ export default function PostContent({ post }: { post: postType }) {
         if (!error) {
             const isPostSaved = Boolean(data)
             setSaved(isPostSaved)
-            // لو RLS مبيسمحش بقراءة count لباقي المستخدمين، على الأقل يعكس حالة المستخدم الحالي
             if (countRes.error && isPostSaved) {
                 setSavesCount((prev) => Math.max(prev, 1))
             }
@@ -180,31 +197,39 @@ export default function PostContent({ post }: { post: postType }) {
 
     const handleReact = async () => {
         if (!post?.id) return
+        const prevHeart = heart
+        const prevReacts = reacts
         const willBeLiked = !heart
+        const newCount = willBeLiked ? reacts + 1 : Math.max(0, reacts - 1)
+
         setHeart(willBeLiked)
-        const newCount = willBeLiked ? reacts + 1 : reacts - 1
         setReacts(newCount)
 
         const { error } = await supabase
             .from("posts")
             .update({ likes: newCount })
             .eq("id", post.id)
+
+        if (error) {
+            console.log("error in adding like", error.message)
+            setHeart(prevHeart)
+            setReacts(prevReacts)
+            return
+        }
 
         await handleAddLikeOwner(willBeLiked)
 
         if (willBeLiked) {
             await sendNotification()
         }
-
-        if (error) {
-            console.log("error in adding like", error.message)
-        }
     }
 
     const handleDoubleReact = async () => {
         if (!post?.id || heart) return
-        setHeart(true)
+        const prevReacts = reacts
         const newCount = reacts + 1
+
+        setHeart(true)
         setReacts(newCount)
 
         const { error } = await supabase
@@ -214,7 +239,11 @@ export default function PostContent({ post }: { post: postType }) {
 
         if (error) {
             console.log("error in adding like", error.message)
+            setHeart(false)
+            setReacts(prevReacts)
+            return
         }
+
         await handleAddLikeOwner(true)
         await sendNotification()
     }
@@ -264,12 +293,18 @@ export default function PostContent({ post }: { post: postType }) {
     const extraImagesCount = postImages.length - 1
     const extraPreviewImage = postImages[2] ?? postImages[1] ?? postImages[0]
 
+    const chipStyle = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+        isLight
+            ? "bg-white/80 text-slate-800 border-slate-300"
+            : "bg-slate-900/70 text-slate-200 border-slate-700"
+    }`
+
     const reactionBar = (hasSingleImage: boolean) => (
         <div
             className={`${
                 hasSingleImage ? "absolute bottom-4 left-4 z-10" : "mt-3 w-fit"
             } flex py-2 px-4 ${
-                mode === "light" ? "bg-gray-300 text-black" : "bg-[#101620] text-white"
+                isLight ? "bg-gray-300 text-black" : "bg-[#101620] text-white"
             } rounded-3xl gap-3 shadow-md`}
         >
             <div className="flex items-center gap-1.5">
@@ -302,7 +337,7 @@ export default function PostContent({ post }: { post: postType }) {
                         className={
                             saved
                                 ? "text-blue-600"
-                                : mode === "light"
+                                : isLight
                                     ? "text-black"
                                     : "text-white"
                         }
@@ -317,18 +352,55 @@ export default function PostContent({ post }: { post: postType }) {
         <div className="">
             <div className="">
                 <h3 className="mb-2.5 text-3xl">{post?.name}</h3>
-                <p className="mb-2.5">
-                    {more ? post?.description : `${post?.description?.substring(0, limit)}`}
 
-                    {(post?.description?.length ?? 0) > limit && (
-                        <span
-                            onClick={() => setMore(!more)}
-                            className="text-blue-500 cursor-pointer font-bold ml-2 hover:underline"
-                        >
-                            {more ? t("community.seeLess") : t("community.seeMore")}
-                        </span>
-                    )}
-                </p>
+                {hasClinicalMeta && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                        {seekSecondOpinion && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                                {t("community.secondOpinionBadge", {
+                                    defaultValue: "Second Opinion",
+                                })}
+                            </span>
+                        )}
+
+                        {specialty && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600/15 text-blue-500 border border-blue-500/30">
+                                {t(`community.specialties.${specialty}`, {
+                                    defaultValue: specialty,
+                                })}
+                            </span>
+                        )}
+
+                        {teeth.length > 0 && (
+                            <span dir="ltr" className={chipStyle}>
+                                {t("community.fdiLabel", { defaultValue: "FDI" })}: {teeth.slice(0, 6).join(", ")}
+                                {teeth.length > 6 ? ` +${teeth.length - 6}` : ""}
+                            </span>
+                        )}
+
+                        {materials.slice(0, 3).map((mat, idx) => (
+                            <span key={`${mat}-${idx}`} className={chipStyle}>
+                                {mat}
+                            </span>
+                        ))}
+
+                        {shade && <span className={chipStyle}>{shade}</span>}
+                    </div>
+                )}
+
+                {post?.description && (
+                    <p className="mb-2.5">
+                        {more ? post.description : post.description.substring(0, limit)}
+                        {post.description.length > limit && (
+                            <span
+                                onClick={() => setMore(!more)}
+                                className="text-blue-500 cursor-pointer font-bold ml-2 hover:underline"
+                            >
+                                {more ? t("community.seeLess") : t("community.seeMore")}
+                            </span>
+                        )}
+                    </p>
+                )}
             </div>
 
             {postImages.length > 0 ? (
@@ -350,6 +422,7 @@ export default function PostContent({ post }: { post: postType }) {
                                     src={imgUrl}
                                     alt={`post image ${index}`}
                                     fill
+                                    className="object-cover"
                                     draggable={false}
                                     loading="lazy"
                                 />
@@ -369,6 +442,7 @@ export default function PostContent({ post }: { post: postType }) {
                                         src={extraPreviewImage}
                                         alt="background extra"
                                         fill
+                                        className="object-cover"
                                     />
                                 </div>
                                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">

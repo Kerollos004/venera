@@ -246,3 +246,12 @@ export async function triggerPushNotification({
     return null;
   }
 }
+
+export type ClinicalCaseMeta = {
+    specialty?: "prosthodontics" | "endodontics" | "implantology" | "orthodontics" | "conservative" | "oral_surgery" | "periodontics" | string;
+    teethFdi?: string[];         
+    materials?: string[];       
+    caseStage?: "initial" | "prep" | "shade" | "final" | "follow_up";
+    shade?: string;              
+    seekSecondOpinion?: boolean;  
+};

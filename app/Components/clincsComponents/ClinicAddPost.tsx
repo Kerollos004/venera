@@ -2,7 +2,7 @@
 "use client"
 import React, { useState, useEffect } from 'react'
 import { useThemeContext } from '../assets/contexts'
-import { Plus, ArrowClockwise, Trash } from 'react-bootstrap-icons'
+import { Plus, ArrowClockwise, Trash, ChevronDown, ChevronUp } from 'react-bootstrap-icons'
 import "../../reacti18"
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../assets/supabase-client'
@@ -15,12 +15,34 @@ type UploadLoaderState = {
     failedFiles: File[]
 }
 
+export type ClinicClinicalMeta = {
+    specialty?: string
+    teethFdi?: string[]
+    materials?: string[]
+    shade?: string
+    seekSecondOpinion?: boolean
+}
+
 const INITIAL_UPLOAD_STATE: UploadLoaderState = {
     active: false,
     done: 0,
     total: 0,
     failedFiles: [],
 }
+
+const FDI_TEETH = [
+    "18", "17", "16", "15", "14", "13", "12", "11", "21", "22", "23", "24", "25", "26", "27", "28",
+    "48", "47", "46", "45", "44", "43", "42", "41", "31", "32", "33", "34", "35", "36", "37", "38",
+]
+
+const SPECIALTIES = [
+    { value: "prosthodontics", key: "prosthodontics", fallback: "Prosthodontics / Veneers" },
+    { value: "endodontics", key: "endodontics", fallback: "Endodontics" },
+    { value: "implantology", key: "implantology", fallback: "Implantology" },
+    { value: "orthodontics", key: "orthodontics", fallback: "Orthodontics" },
+    { value: "conservative", key: "conservative", fallback: "Conservative / Esthetic" },
+    { value: "oral_surgery", key: "oralSurgery", fallback: "Oral Surgery" },
+] as const
 
 export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
     const { mode } = useThemeContext()
@@ -32,6 +54,11 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
     const [uploading, setUploading] = useState<boolean>(false)
     const [submitting, setSubmitting] = useState<boolean>(false)
     const [uploadLoader, setUploadLoader] = useState<UploadLoaderState>(INITIAL_UPLOAD_STATE)
+
+    // بيانات سريرية اختيارية لبوست العيادة
+    const [metaOpen, setMetaOpen] = useState<boolean>(false)
+    const [materialsText, setMaterialsText] = useState<string>("")
+    const [clinicalMeta, setClinicalMeta] = useState<ClinicClinicalMeta>({})
 
     const [newPost, setNewPost] = useState({
         name: "",
@@ -65,7 +92,7 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
         setNewPost(prev => ({
             ...prev,
             post_doctor: user.id,
-            doctor_name: profile?.doctor_name || "Doctor",
+            doctor_name: profile?.doctor_name || t("clinics.clinic_doctors.default_name", { defaultValue: "Doctor" }),
             doctor_image: profile?.doctor_image || "",
         }))
     }
@@ -158,6 +185,15 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
         }))
     }
 
+    const toggleTooth = (tooth: string) => {
+        setClinicalMeta(prev => {
+            const set = new Set(prev.teethFdi || [])
+            if (set.has(tooth)) set.delete(tooth)
+            else set.add(tooth)
+            return { ...prev, teethFdi: Array.from(set) }
+        })
+    }
+
     const triggerAlert = (setter: React.Dispatch<React.SetStateAction<boolean>>) => {
         setter(true)
         setTimeout(() => setter(false), 3000)
@@ -172,10 +208,19 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
             return
         }
 
+        const cleanedMeta: ClinicClinicalMeta = {
+            ...(clinicalMeta.specialty ? { specialty: clinicalMeta.specialty } : {}),
+            ...(clinicalMeta.teethFdi?.length ? { teethFdi: clinicalMeta.teethFdi } : {}),
+            ...(clinicalMeta.materials?.length ? { materials: clinicalMeta.materials } : {}),
+            ...(clinicalMeta.shade?.trim() ? { shade: clinicalMeta.shade.trim() } : {}),
+            ...(clinicalMeta.seekSecondOpinion ? { seekSecondOpinion: true } : {}),
+        }
+
         setSubmitting(true)
         const payload = {
             ...newPost,
             clinic_id: clinicId,
+            clinical_meta: cleanedMeta,
         }
 
         const { error } = await supabase.from("clinic_posts").insert(payload)
@@ -196,6 +241,9 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
             likes: 0,
             post_likers: [],
         }))
+        setClinicalMeta({})
+        setMaterialsText("")
+        setMetaOpen(false)
         setUploadLoader(INITIAL_UPLOAD_STATE)
         router.refresh()
     }
@@ -213,6 +261,8 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
         uploadLoader.total > 0
             ? Math.round((uploadLoader.done / uploadLoader.total) * 100)
             : 0
+
+    const selectedTeeth = new Set(clinicalMeta.teethFdi || [])
 
     return (
         <article className={`p-4 mt-3.5 ${isLight ? "bg-gray-300" : "bg-[#1e293b]"} rounded-3xl w-full`}>
@@ -253,12 +303,174 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
                     />
                 </div>
 
+                {/* ميتا داتا سريرية اختيارية للعيادة */}
+                <div className={`rounded-2xl border p-3.5 ${
+                    isLight ? "bg-white/75 border-gray-300" : "bg-slate-900/60 border-slate-700"
+                }`}>
+                    <button
+                        type="button"
+                        onClick={() => setMetaOpen(prev => !prev)}
+                        className="w-full flex items-center justify-between text-sm font-bold text-blue-500 cursor-pointer"
+                    >
+                        <span>
+                            {t("dashboard.add.metaData.clinicalMetaToggle", {
+                                defaultValue: "Doctor post clinical metadata (optional)",
+                            })}
+                        </span>
+                        {metaOpen ? <ChevronUp /> : <ChevronDown />}
+                    </button>
+
+                    {metaOpen && (
+                        <div className="mt-4 space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label className="block text-xs font-semibold mb-1">
+                                        {t("dashboard.add.metaData.specialty", { defaultValue: "Specialty" })}
+                                    </label>
+                                    <select
+                                        value={clinicalMeta.specialty || ""}
+                                        onChange={e =>
+                                            setClinicalMeta(prev => ({
+                                                ...prev,
+                                                specialty: e.target.value || undefined,
+                                            }))
+                                        }
+                                        className={inputStyle}
+                                    >
+                                        <option value="">
+                                            {t("dashboard.add.metaData.specialtyPlaceholder", {
+                                                defaultValue: "Select specialty",
+                                            })}
+                                        </option>
+                                        {SPECIALTIES.map(item => (
+                                            <option key={item.value} value={item.value}>
+                                                {t(`dashboard.add.metaData.specialties.${item.key}`, {
+                                                    defaultValue: item.fallback,
+                                                })}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-semibold mb-1">
+                                        {t("dashboard.add.metaData.materials", {
+                                            defaultValue: "Materials used",
+                                        })}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={materialsText}
+                                        placeholder={t("dashboard.add.metaData.materialsPlaceholder", {
+                                            defaultValue: "E.max, Composite, Zirconia",
+                                        })}
+                                        onChange={e => {
+                                            const raw = e.target.value
+                                            setMaterialsText(raw)
+                                            const materials = raw
+                                                .split(",")
+                                                .map(item => item.trim())
+                                                .filter(Boolean)
+                                            setClinicalMeta(prev => ({ ...prev, materials }))
+                                        }}
+                                        className={inputStyle}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-semibold mb-1">
+                                        {t("dashboard.add.metaData.shade", {
+                                            defaultValue: "Shade",
+                                        })}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={clinicalMeta.shade || ""}
+                                        placeholder={t("dashboard.add.metaData.shadePlaceholder", {
+                                            defaultValue: "e.g. A1, BL2",
+                                        })}
+                                        onChange={e =>
+                                            setClinicalMeta(prev => ({
+                                                ...prev,
+                                                shade: e.target.value || undefined,
+                                            }))
+                                        }
+                                        className={inputStyle}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between mb-1.5">
+                                    <span className="text-xs font-semibold">
+                                        {t("dashboard.add.metaData.teethFdi", {
+                                            defaultValue: "Affected teeth (FDI)",
+                                        })}
+                                    </span>
+                                    {selectedTeeth.size > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setClinicalMeta(prev => ({ ...prev, teethFdi: [] }))}
+                                            className="text-[11px] text-blue-500 hover:underline cursor-pointer"
+                                        >
+                                            {t("dashboard.add.metaData.clearTeeth", {
+                                                count: selectedTeeth.size,
+                                                defaultValue: `Clear selection (${selectedTeeth.size})`,
+                                            })}
+                                        </button>
+                                    )}
+                                </div>
+                                <div dir="ltr" className="grid grid-cols-8 md:grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                                    {FDI_TEETH.map(tooth => {
+                                        const active = selectedTeeth.has(tooth)
+                                        return (
+                                            <button
+                                                key={tooth}
+                                                type="button"
+                                                onClick={() => toggleTooth(tooth)}
+                                                className={`py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                                                    active
+                                                        ? "bg-blue-600 text-white border-blue-500"
+                                                        : isLight
+                                                            ? "bg-white text-slate-700 border-gray-300 hover:border-blue-400"
+                                                            : "bg-slate-800 text-slate-300 border-slate-700 hover:border-blue-500"
+                                                }`}
+                                            >
+                                                {tooth}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+
+                            <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(clinicalMeta.seekSecondOpinion)}
+                                    onChange={e =>
+                                        setClinicalMeta(prev => ({
+                                            ...prev,
+                                            seekSecondOpinion: e.target.checked,
+                                        }))
+                                    }
+                                    className="rounded accent-blue-600"
+                                />
+                                <span>
+                                    {t("dashboard.add.metaData.secondOpinion", {
+                                        defaultValue: "Second opinion requested from peers",
+                                    })}
+                                </span>
+                            </label>
+                        </div>
+                    )}
+                </div>
+
                 <div className='flex flex-col gap-1.5'>
                     <label htmlFor="image" className="text-sm font-semibold">
                         {t("clinics.clinic_add_post.image") || "Case Images"}
                         {uploading && (
                             <span className="text-blue-500 text-sm ms-2 font-bold animate-pulse">
-                                {t("clinics.clinic_add_post.uploading") || " . . . Uploading"}
+                                {t("clinics.clinic_add_post.uploading") || t("dashboard.add.uploadingInline", { defaultValue: "... Uploading" })}
                             </span>
                         )}
                     </label>
@@ -343,7 +555,7 @@ export default function ClinicAddPost({ clinicId }: { clinicId: string }) {
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveImage(idx)}
-                                        aria-label="Remove image"
+                                        aria-label={t("dashboard.add.removeImage", { defaultValue: "Remove image" })}
                                         className="absolute top-1 end-1 w-6 h-6 rounded-full bg-black/75 hover:bg-red-600 text-white flex items-center justify-center transition cursor-pointer"
                                     >
                                         <Trash size={12} />

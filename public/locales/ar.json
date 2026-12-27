@@ -68,14 +68,24 @@
     },
     "copyRight": "© 2026 جميع الحقوق محفوظة لـ فينـيرا. تم التطوير بكل شغف بواسطة كيرلس ميلاد."
   },
-  "community": {
-    "placeholder": "اضف تعليق",
-    "seeMore": "رؤيه المزيد",
-    "seeLess": "رؤيه القليل",
-    "loaderText": "جاري جلب المزيد من المنشورات... 🩺✨",
-    "endPosts": "لقد وصلت لآخر المنشورات 🎉",
-    "alert": "سجل دخول او انشئ حساب اولا"
-  },
+"community": {
+  "placeholder": "اضف تعليق",
+  "seeMore": "رؤيه المزيد",
+  "seeLess": "رؤيه القليل",
+  "loaderText": "جاري جلب المزيد من المنشورات... 🩺✨",
+  "endPosts": "لقد وصلت لآخر المنشورات 🎉",
+  "alert": "سجل دخول او انشئ حساب اولا",
+  "secondOpinionBadge": "رأي ثاني",
+  "fdiLabel": "أسنان FDI",
+  "specialties": {
+    "prosthodontics": "تركيبات / فينيرز",
+    "endodontics": "علاج جذور (Endo)",
+    "implantology": "زراعة أسنان",
+    "orthodontics": "تقويم",
+    "conservative": "حشوات تجميلية",
+    "oral_surgery": "جراحة"
+  }
+},
   "pricing": {
     "hero_title": "انمو وتوسع في فينيرا",
     "hero_subtitle": "اختر الخطة التي تناسب مسيرتك المهنية في طب الأسنان",
@@ -460,5 +470,17 @@
       "hours": "منذ {{count}} س",
       "days": "منذ {{count}} ي"
     }
+  },
+  "metaData":{
+    "clinicalMetaToggle": "بيانات سريرية لبوست الدكتور (اختياري)",
+    "specialty": "التخصص",
+    "specialtyPlaceholder": "اختر التخصص",
+    "materials": "المواد المستخدمة",
+    "materialsPlaceholder": "E.max, Composite, Zirconia",
+    "shade": "الدرجة اللونية (Shade)",
+    "shadePlaceholder": "مثال: A1, BL2",
+    "teethFdi": "الأسنان المعنية (FDI)",
+    "clearTeeth": "مسح التحديد ({{count}})",
+    "secondOpinion": "مطلوب رأي ثاني (Second Opinion) من الزملاء"
   }
 }

@@ -68,6 +68,7 @@ export default async function Feed() {
             <>
         <Header />
         <main className='w-full min-h-screen bg-fixed grid grid-cols-1 gap-4 px-3.5 pt-20 md:px-40 lg:px-80 md:pt-20 py-10'>
+
             {/* عرض بوستات العيادات بعد جلب بيانات كل عيادة بشكل مستقل */}
             {await Promise.all(
                 allClinicPosts.map(async (cp) => {

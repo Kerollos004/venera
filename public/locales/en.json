@@ -69,14 +69,24 @@
     },
     "copyRight": "© 2026 Venera. Developed with passion by Kerollos Melad"
   },
-  "community": {
-    "placeholder": "Add a comment",
-    "seeMore": "See more",
-    "seeLess": "See less",
-    "loaderText": "Fetching more posts... 🩺✨",
-    "endPosts": "You've reached the last post 🎉",
-    "alert": "Please log in or create an account first"
-  },
+"community": {
+  "placeholder": "Add a comment",
+  "seeMore": "See more",
+  "seeLess": "See less",
+  "loaderText": "Fetching more posts... 🩺✨",
+  "endPosts": "You've reached the last post 🎉",
+  "alert": "Please log in or create an account first",
+  "secondOpinionBadge": "Second Opinion",
+  "fdiLabel": "FDI",
+  "specialties": {
+    "prosthodontics": "Prosthodontics / Veneers",
+    "endodontics": "Endodontics",
+    "implantology": "Implantology",
+    "orthodontics": "Orthodontics",
+    "conservative": "Conservative / Esthetic",
+    "oral_surgery": "Oral Surgery"
+  }
+},
   "pricing": {
     "hero_title": "Grow and Scale on Venera",
     "hero_subtitle": "Choose the plan that fits your dental career",
@@ -461,5 +471,18 @@
       "hours": "{{count}}h ago",
       "days": "{{count}}d ago"
     }
+  }
+  ,
+  "metaData":{
+    "clinicalMetaToggle": "Doctor post clinical metadata (optional)",
+    "specialty": "Specialty",
+    "specialtyPlaceholder": "Select specialty",
+    "materials": "Materials used",
+    "materialsPlaceholder": "E.max, Composite, Zirconia",
+    "shade": "Shade",
+    "shadePlaceholder": "e.g. A1, BL2",
+    "teethFdi": "Affected teeth (FDI)",
+    "clearTeeth": "Clear selection ({{count}})",
+    "secondOpinion": "Second opinion requested from peers"
   }
 }

@@ -17,6 +17,14 @@ import PostComment from "../comments/PostComment"
 import Gallery from "../basiccomponents/Gallery"
 import "../../reacti18"
 
+type PostClinicalMeta = {
+    specialty?: string
+    teethFdi?: string[]
+    materials?: string[]
+    shade?: string
+    seekSecondOpinion?: boolean
+}
+
 export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post: ClinicPostType }) {
     const [heart, setHeart] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -27,8 +35,8 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
     const [more, setMore] = useState<boolean>(false)
 
     const [doctorInfo, setDoctorInfo] = useState({
-        name: (post as any)?.doctorName || "",
-        image: (post as any)?.doctorImage || "",
+        name: (post as any)?.doctorName || (post as any)?.doctor_name || "",
+        image: (post as any)?.doctorImage || (post as any)?.doctor_image || "",
     })
 
     const limit = 150
@@ -38,20 +46,30 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
     const { setOpenGallery } = useOpenGalleryContext()
     const { setSelectedPost } = useSelectedPostContext()
 
+    const isLight = mode === "light"
+
+    const clinicalMeta = (post as ClinicPostType & { clinical_meta?: PostClinicalMeta | null })?.clinical_meta
+    const specialty = clinicalMeta?.specialty?.trim()
+    const shade = clinicalMeta?.shade?.trim()
+    const materials = Array.isArray(clinicalMeta?.materials) ? clinicalMeta.materials.filter(Boolean) : []
+    const teeth = Array.isArray(clinicalMeta?.teethFdi) ? clinicalMeta.teethFdi.filter(Boolean) : []
+    const seekSecondOpinion = Boolean(clinicalMeta?.seekSecondOpinion)
+    const hasClinicalMeta = Boolean(specialty || shade || materials.length > 0 || teeth.length > 0 || seekSecondOpinion)
+
     const doctorId = post?.post_doctor || (post as any)?.user_id
 
     const fetchDoctorData = async () => {
         if (!doctorId) return
         const { data, error } = await supabase
             .from("users")
-            .select("doctorName, doctorImage")
+            .select("doctor_name, doctor_image")
             .eq("id", doctorId)
             .maybeSingle()
 
         if (!error && data) {
             setDoctorInfo({
-                name: data.doctorName || "",
-                image: data.doctorImage || "",
+                name: data.doctor_name || "",
+                image: data.doctor_image || "",
             })
         }
     }
@@ -153,11 +171,11 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
 
             const { data: senderData } = await supabase
                 .from("users")
-                .select("doctorName")
+                .select("doctor_name")
                 .eq("id", user.id)
                 .maybeSingle()
 
-            const senderName = senderData?.doctorName || "أحد الأطباء"
+            const senderName = senderData?.doctor_name || "أحد الأطباء"
 
             await supabase.from("notifications").insert([{
                 user_id: postOwnerId,
@@ -191,21 +209,27 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
             .eq("id", post.id)
     }
 
-    const addLikesToDb = async (count: number) => {
-        if (!post?.id) return
-        await supabase
-            .from("clinic_posts")
-            .update({ likes: count })
-            .eq("id", post.id)
-    }
-
     const handleReact = async () => {
         if (!post?.id) return
+        const prevHeart = heart
+        const prevReacts = reacts
         const willBeLiked = !heart
-        setHeart(willBeLiked)
         const newCount = willBeLiked ? reacts + 1 : Math.max(0, reacts - 1)
+
+        setHeart(willBeLiked)
         setReacts(newCount)
-        await addLikesToDb(newCount)
+
+        const { error } = await supabase
+            .from("clinic_posts")
+            .update({ likes: newCount })
+            .eq("id", post.id)
+
+        if (error) {
+            setHeart(prevHeart)
+            setReacts(prevReacts)
+            return
+        }
+
         await handleAddLikeOwner(willBeLiked)
 
         if (willBeLiked) {
@@ -215,10 +239,23 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
 
     const handleDoubleReact = async () => {
         if (!post?.id || heart) return
-        setHeart(true)
+        const prevReacts = reacts
         const newCount = reacts + 1
+
+        setHeart(true)
         setReacts(newCount)
-        await addLikesToDb(newCount)
+
+        const { error } = await supabase
+            .from("clinic_posts")
+            .update({ likes: newCount })
+            .eq("id", post.id)
+
+        if (error) {
+            setHeart(false)
+            setReacts(prevReacts)
+            return
+        }
+
         await handleAddLikeOwner(true)
         await sendNotification()
     }
@@ -265,12 +302,18 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
     const extraImagesCount = caseImages.length - 2
     const extraPreviewImg = caseImages[2] || caseImages[1] || caseImages[0]
 
+    const chipStyle = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+        isLight
+            ? "bg-gray-100 text-slate-800 border-slate-300"
+            : "bg-slate-900/70 text-slate-200 border-slate-700"
+    }`
+
     const reactionBar = (hasSingleImage: boolean) => (
         <div
             className={`${
                 hasSingleImage ? "absolute bottom-4 left-4 z-10" : "mt-3 w-fit"
             } flex py-2 px-4 ${
-                mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"
+                isLight ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"
             } rounded-3xl gap-3 shadow-md`}
         >
             <div className="flex items-center gap-1.5">
@@ -300,7 +343,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
                     className={
                         saved
                             ? "text-blue-600"
-                            : mode === "light"
+                            : isLight
                                 ? "text-black"
                                 : "text-white"
                     }
@@ -312,7 +355,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
 
     return (
         <>
-            <article className={`${mode === "light" ? "bg-white text-black" : "bg-[#102034] text-white"} p-3 rounded-2xl mb-5 shadow-md border ${mode === "light" ? "border-gray-200" : "border-gray-700"}`}>
+            <article className={`${isLight ? "bg-white text-black" : "bg-[#102034] text-white"} p-3 rounded-2xl mb-5 shadow-md border ${isLight ? "border-gray-200" : "border-gray-700"}`}>
                 <div className="flex mb-4 gap-3.5 items-center">
                     <Link href={`/clinics/${clinic?.id}`} className="relative w-16 h-16 block group">
                         <Image
@@ -341,7 +384,7 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
                                 {clinic?.clinic_name || "Clinic Name"}
                             </h3>
                         </Link>
-                        <p className={`text-xs font-medium ${mode === "light" ? "text-gray-600" : "text-gray-400"}`}>
+                        <p className={`text-xs font-medium ${isLight ? "text-gray-600" : "text-gray-400"}`}>
                             {t("clinics.clinic_post.by")}{" "}
                             <Link href={doctorId ? `/doctors/${doctorId}` : "#"} className="font-bold text-blue-500 hover:underline">
                                 {doctorInfo.name ? `Dr. ${doctorInfo.name}` : t("clinics.clinic_post.official_doctor")}
@@ -353,6 +396,32 @@ export default function ClinicPost({ clinic, post }: { clinic: ClinicType; post:
                 {post?.name && (
                     <div className="px-1 mb-3">
                         <h3 className="mb-2 text-xl font-semibold">{post.name}</h3>
+
+                        {hasClinicalMeta && (
+                            <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                                {seekSecondOpinion && (
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                                        {t("community.secondOpinionBadge", { defaultValue: "Second Opinion" })}
+                                    </span>
+                                )}
+                                {specialty && (
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600/15 text-blue-500 border border-blue-500/30">
+                                        {t(`community.specialties.${specialty}`, { defaultValue: specialty })}
+                                    </span>
+                                )}
+                                {teeth.length > 0 && (
+                                    <span dir="ltr" className={chipStyle}>
+                                        {t("community.fdiLabel", { defaultValue: "FDI" })}: {teeth.slice(0, 6).join(", ")}
+                                        {teeth.length > 6 ? ` +${teeth.length - 6}` : ""}
+                                    </span>
+                                )}
+                                {materials.slice(0, 3).map((mat, idx) => (
+                                    <span key={`${mat}-${idx}`} className={chipStyle}>{mat}</span>
+                                ))}
+                                {shade && <span className={chipStyle}>{shade}</span>}
+                            </div>
+                        )}
+
                         {post?.description ? (
                             <p className="text-sm leading-relaxed">
                                 {more ? post.description : `${post.description?.substring(0, limit)}`}

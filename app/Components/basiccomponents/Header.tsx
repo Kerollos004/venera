@@ -2,7 +2,7 @@
 "use client"
 import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
-import { Icon, MoonFill, BrightnessHighFill, Search, Plus, ChevronDown, BoxArrowRight, PersonFill, Globe2 } from 'react-bootstrap-icons'
+import { Icon, MoonFill, BrightnessHighFill, Search, Plus, ChevronDown, BoxArrowRight, PersonFill, Globe2, BookHalf } from 'react-bootstrap-icons'
 import { useOpenAddClinicContext, useOpenSearchDoctorsContext, useThemeContext } from '../assets/contexts'
 import { useTranslation } from 'react-i18next'
 import "../../reacti18"
@@ -264,6 +264,17 @@ export default function Header() {
                                     }`}
                                 >
                                     <span>{t("navbar.pricing")}</span>
+                                </Link>
+
+                                <Link
+                                    href="/references"
+                                    onClick={() => setMenuOpen(false)}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition ${
+                                        isLight ? "hover:bg-slate-100" : "hover:bg-slate-800"
+                                    }`}
+                                >
+                                    <BookHalf size={15} className="text-blue-500" />
+                                    <span>{t("navbar.references", { defaultValue: isAr ? "المصادر" : "References" })}</span>
                                 </Link>
 
                                 {user?.doctorType === "dentist" && (

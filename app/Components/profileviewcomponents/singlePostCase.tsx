@@ -14,6 +14,14 @@ import { useTranslation } from 'react-i18next'
 import Gallery from '../basiccomponents/Gallery'
 import SaveActionButton from './SaveActionButton'
 
+type PostClinicalMeta = {
+    specialty?: string
+    teethFdi?: string[]
+    materials?: string[]
+    shade?: string
+    seekSecondOpinion?: boolean
+}
+
 export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const [heart, setHeart] = useState(false)
     const [reacts, setReacts] = useState<number>(currentCase?.likes ? currentCase.likes : 0)
@@ -26,6 +34,16 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const { t } = useTranslation()
     const { setOpenGallery } = useOpenGalleryContext()
     const { setSelectedPost } = useSelectedPostContext()
+
+    const isLight = mode === "light"
+
+    const clinicalMeta = (currentCase as postType & { clinical_meta?: PostClinicalMeta | null })?.clinical_meta
+    const specialty = clinicalMeta?.specialty?.trim()
+    const shade = clinicalMeta?.shade?.trim()
+    const materials = Array.isArray(clinicalMeta?.materials) ? clinicalMeta.materials.filter(Boolean) : []
+    const teeth = Array.isArray(clinicalMeta?.teethFdi) ? clinicalMeta.teethFdi.filter(Boolean) : []
+    const seekSecondOpinion = Boolean(clinicalMeta?.seekSecondOpinion)
+    const hasClinicalMeta = Boolean(specialty || shade || materials.length > 0 || teeth.length > 0 || seekSecondOpinion)
 
     const caseImages: string[] = Array.isArray(currentCase?.images) && currentCase.images.length > 0
         ? currentCase.images
@@ -49,25 +67,26 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
 
     useEffect(() => {
         checkUserLikeStatus()
-    }, [])
+    }, [currentCase?.id, currentCase?.post_likers])
 
     const handleDisplayPostComments = async () => {
+        if (!currentCase?.id) return
         const { data, error } = await supabase
             .from("comments")
             .select("*")
-            .eq("post_id", currentCase?.id)
+            .eq("post_id", currentCase.id)
 
         if (error) {
             console.log("error in getting post comments", error.message);
         }
         if (data) {
-            setComments(data?.length);
+            setComments(data.length);
         }
     }
 
     useEffect(() => {
         handleDisplayPostComments()
-    }, [])
+    }, [currentCase?.id])
 
     const sendNotification = async () => {
         try {
@@ -152,11 +171,26 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     }
 
     const handleReact = async () => {
+        const prevHeart = heart;
+        const prevReacts = reacts;
         const willBeLiked = !heart;
-        setHeart(willBeLiked);
         const newCount = willBeLiked ? reacts + 1 : Math.max(0, reacts - 1);
+
+        setHeart(willBeLiked);
         setReacts(newCount);
-        await addLikesToDb(newCount);
+
+        const { error } = await supabase
+            .from("posts")
+            .update({ likes: newCount })
+            .eq("id", currentCase?.id);
+
+        if (error) {
+            console.log("error in adding like", error.message);
+            setHeart(prevHeart);
+            setReacts(prevReacts);
+            return;
+        }
+
         await handleAddLikeOwner(willBeLiked);
 
         if (willBeLiked) {
@@ -166,10 +200,24 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
 
     const handleDoubleReact = async () => {
         if (heart) return;
-        setHeart(true);
+        const prevReacts = reacts;
         const newCount = reacts + 1;
+
+        setHeart(true);
         setReacts(newCount);
-        await addLikesToDb(newCount);
+
+        const { error } = await supabase
+            .from("posts")
+            .update({ likes: newCount })
+            .eq("id", currentCase?.id);
+
+        if (error) {
+            console.log("error in adding like", error.message);
+            setHeart(false);
+            setReacts(prevReacts);
+            return;
+        }
+
         await handleAddLikeOwner(true);
         await sendNotification();
     }
@@ -179,10 +227,62 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
     const extraImagesCount = caseImages.length - 1;
     const extraPreviewImg = caseImages[1] || caseImages[0];
 
+    const chipStyle = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+        isLight
+            ? "bg-white/80 text-slate-800 border-slate-300"
+            : "bg-slate-900/70 text-slate-200 border-slate-700"
+    }`
+
+    const reactionBar = (hasSingleImage: boolean) => (
+        <div className={`${hasSingleImage ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${isLight ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-md`}>
+            <div className="flex items-center gap-1.5">
+                <HeartFill
+                    className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
+                    onClick={handleReact}
+                />
+                <span>{reacts}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+                <ChatDotsFill
+                    onClick={() => setSelectedComment(currentCase?.id ? currentCase?.id : "")}
+                    className="cursor-pointer"
+                />
+                <span>{comments}</span>
+            </div>
+            <SaveActionButton postId={currentCase?.id} />
+        </div>
+    )
+
     return (
         <article className="p-3 mb-4">
             <div className="px-1">
                 <h3 className='mb-2 text-xl font-semibold'>{currentCase.name}</h3>
+
+                {hasClinicalMeta && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                        {seekSecondOpinion && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                                {t("community.secondOpinionBadge", { defaultValue: "Second Opinion" })}
+                            </span>
+                        )}
+                        {specialty && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600/15 text-blue-500 border border-blue-500/30">
+                                {t(`community.specialties.${specialty}`, { defaultValue: specialty })}
+                            </span>
+                        )}
+                        {teeth.length > 0 && (
+                            <span dir="ltr" className={chipStyle}>
+                                {t("community.fdiLabel", { defaultValue: "FDI" })}: {teeth.slice(0, 6).join(", ")}
+                                {teeth.length > 6 ? ` +${teeth.length - 6}` : ""}
+                            </span>
+                        )}
+                        {materials.slice(0, 3).map((mat, idx) => (
+                            <span key={`${mat}-${idx}`} className={chipStyle}>{mat}</span>
+                        ))}
+                        {shade && <span className={chipStyle}>{shade}</span>}
+                    </div>
+                )}
+
                 {currentCase?.description ? (
                     <p>
                         {more ? currentCase.description : `${currentCase.description?.substring(0, limit)}`}
@@ -206,11 +306,10 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                                 onDoubleClick={handleDoubleReact}
                                 src={caseImages[0]}
                                 alt="case image 0"
-                                width={1200}
-                                height={900}
+                                fill
                                 sizes="100vw"
                                 draggable={false}
-                                className="w-full"
+                                className="object-cover"
                                 loading='lazy'
                             />
                         </div>
@@ -269,42 +368,10 @@ export function SinglePostCase({ currentCase }: { currentCase: postType }) {
                         </div>
                     )}
 
-                    <div className={`${caseImages.length === 1 ? 'absolute bottom-4 left-4 z-10' : 'mt-3 w-fit'} flex py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-md`}>
-                        <div className="flex items-center gap-1.5">
-                            <HeartFill
-                                className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
-                                onClick={handleReact}
-                            />
-                            <span>{reacts}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <ChatDotsFill
-                                onClick={() => setSelectedComment(currentCase?.id ? currentCase?.id : "")}
-                                className="cursor-pointer"
-                            />
-                            <span>{comments}</span>
-                        </div>
-                        <SaveActionButton postId={currentCase?.id} />
-                    </div>
+                    {reactionBar(caseImages.length === 1)}
                 </div>
             ) : (
-                <div className={`mt-3 flex w-fit py-2 px-4 ${mode === "light" ? "bg-gray-300 text-black" : "bg-[#1e293b] text-white"} rounded-3xl gap-3 shadow-sm`}>
-                    <div className="flex items-center gap-1.5">
-                        <HeartFill
-                            className={`cursor-pointer ${heart ? "text-red-500" : ""}`}
-                            onClick={handleReact}
-                        />
-                        <span>{reacts}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <ChatDotsFill
-                            onClick={() => setSelectedComment(currentCase?.id ? currentCase?.id : "")}
-                            className="cursor-pointer"
-                        />
-                        <span>{comments}</span>
-                    </div>
-                    <SaveActionButton postId={currentCase?.id} />
-                </div>
+                reactionBar(false)
             )}
 
             <PostComment postId={currentCase?.id ? currentCase?.id : ""} />
