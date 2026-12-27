@@ -3,7 +3,7 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { CashCoin, Hospital, PlusCircle, Globe, X } from 'react-bootstrap-icons'
+import { CashCoin, Hospital, PlusCircle, Globe, X, BookHalf } from 'react-bootstrap-icons'
 import { useOpenAddClinicContext, useOpenOverlayContext, useThemeContext } from '../assets/contexts'
 import { useTranslation } from 'react-i18next'
 import "../../reacti18"
@@ -93,10 +93,12 @@ export default function MobMenuOverlay({ userId }: { userId?: string }) {
             document.body.classList.add("dark-mode")
             document.body.classList.remove("light-mode")
         }
-    } , [])
+    }, [])
+
+    const isAr = i18n.language?.startsWith("ar")
 
     return (
-        <div className={`fixed top-0 ${OpenOverlay ? "right-0" : "-right-[200%]" } transition-all duration-300 z-50 w-full min-h-screen ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#06142a] text-white"} p-6 flex flex-col overflow-y-auto`}>
+        <div className={`fixed top-0 ${OpenOverlay ? "right-0" : "-right-[200%]"} transition-all duration-300 z-50 w-full min-h-screen ${mode === "light" ? "bg-gray-100 text-black" : "bg-[#06142a] text-white"} p-6 flex flex-col overflow-y-auto`}>
 
             <div className="flex justify-between items-center border-b border-gray-700 pb-4">
                 <h2 className="text-2xl font-black text-blue-600">{t("mob_menu.title")}</h2>
@@ -117,6 +119,15 @@ export default function MobMenuOverlay({ userId }: { userId?: string }) {
                 >
                     <CashCoin size={24} className="text-blue-500" />
                     <span>{t("mob_menu.plans_billing")}</span>
+                </Link>
+
+                <Link
+                    href={"/references"}
+                    onClick={() => { setOpenOverlay(false) }}
+                    className="flex items-center gap-4 text-xl font-bold p-3 rounded-2xl hover:bg-blue-600 hover:text-white transition"
+                >
+                    <BookHalf size={24} className="text-blue-500" />
+                    <span>{t("mob_menu.references", { defaultValue: isAr ? "المصادر" : "References" })}</span>
                 </Link>
 
                 {/* قسم العيادات - يظهر حصرياً للدكاترة فقط */}
