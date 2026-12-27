@@ -1,13 +1,12 @@
 {
   "navbar": {
-    "home": "home",
-    "community": "community",
-    "pricing": "plans",
-    "login": "login",
-    "my_clinics": "my clinics",
-    "add_clinic": "add clinic",
-    "logout":" logout"
-
+    "home": "Home",
+    "community": "Community",
+    "pricing": "Plans",
+    "login": "Login",
+    "my_clinics": "My Clinics",
+    "add_clinic": "Add Clinic",
+    "logout": "Logout"
   },
   "hero": {
     "badge": "The Premier Medical Ecosystem",
@@ -19,19 +18,19 @@
     "status_soon": "Coming Soon",
     "products": {
       "venera": {
-        "name": "venera community",
-        "desc": "For dentists: share your clinical cases, discuss with peers, and build your reputation for Free."
+        "name": "Venera Community",
+        "desc": "For dentists: share your clinical cases, discuss with peers, and build your reputation for free."
       },
       "soon1": {
-        "name": "venera Bookings",
+        "name": "Venera Bookings",
         "desc": "A smart appointment scheduling system connecting patients directly to your clinic."
       },
       "soon2": {
-        "name": "venera management",
+        "name": "Venera Management",
         "desc": "Secure cloud clinic management, and patient treatment histories."
       },
       "soon3": {
-        "name": "venera Store",
+        "name": "Venera Store",
         "desc": "An integrated marketplace to order dental instruments, materials, and clinic supplies easily."
       }
     }
@@ -41,7 +40,7 @@
     "aboutText": "Venera is the premier specialized ecosystem built exclusively for dentists and clinics. We provide the essential tools to transform your clinical journey into an interactive portfolio that showcases your precision and expertise. Our mission goes beyond case sharing—we connect dental professionals within a sophisticated community while bridging the gap to patients through high-end visual storytelling that reflects luxury and uncompromising professionalism."
   },
   "services": {
-    "serviceTitle": "what venera offers",
+    "serviceTitle": "What Venera Offers",
     "firstService": {
       "title": "Digital Portfolio",
       "desc": "Showcase your clinical cases and achievements with a modern, professional design that captivates your visitors."
@@ -71,54 +70,54 @@
     "copyRight": "© 2026 Venera. Developed with passion by Kerollos Melad"
   },
   "community": {
-    "placeholder": "add comment",
-    "seeMore": "see more",
-    "seeLess": "see less",
-    "loaderText": "Loading more posts... 🩺✨",
-    "endPosts": "You've reached the end of the posts 🎉",
-    "alert": "login or create account first"
+    "placeholder": "Add a comment",
+    "seeMore": "See more",
+    "seeLess": "See less",
+    "loaderText": "Fetching more posts... 🩺✨",
+    "endPosts": "You've reached the last post 🎉",
+    "alert": "Please log in or create an account first"
   },
   "pricing": {
-    "hero_title": "Grow and scale in Venera",
-    "hero_subtitle": "Choose the plan that fits your professional journey in dentistry",
+    "hero_title": "Grow and Scale on Venera",
+    "hero_subtitle": "Choose the plan that fits your dental career",
     "plans": {
       "free": {
         "type": "Free",
         "price": "00",
-        "description": "Perfect for dental students and interns.",
+        "description": "Ideal for dental students and trainees.",
         "buttonText": "Start for Free",
         "benefits": [
-          "Upload up to 5 cases/month",
-          "Public Profile link",
+          "Upload up to 5 cases per month",
+          "Public profile link",
           "Basic community access",
           "Standard search visibility",
-          "Advanced Profile Analytics"
+          "Advanced profile analytics"
         ]
       },
       "pro": {
         "type": "Pro",
         "price": "250",
-        "description": "Best for professional dentists building their brand.",
+        "description": "Best for practicing dentists building their personal brand.",
         "buttonText": "Get Pro Now",
         "benefits": [
           "Unlimited case uploads",
-          "special Member qr code",
-          "Advanced Profile Analytics",
+          "Custom QR code for the doctor",
+          "Advanced profile analytics",
           "High-resolution image storage",
-          "Standard search visibility",
-          "Direct WhatsApp contact and Gmail button"
+          "Direct WhatsApp and email contact button",
+          "Standard search visibility"
         ],
         "badge": "Most Popular"
       },
       "business": {
-        "type": "Business",
+        "type": "Premium",
         "price": "400",
-        "description": "For dental clinics and medical centers.",
-        "buttonText": "Level It Up",
+        "description": "Dental clinics and medical centers.",
+        "buttonText": "Upgrade Now",
         "benefits": [
           "Multi-doctor accounts (up to 5)",
-          "Automatic Watermark on images",
-          "Featured placement in search",
+          "Automatic watermark on images",
+          "Featured search placement",
           "Priority support",
           "Custom clinic branding",
           "Export cases to PDF reports"
@@ -129,131 +128,135 @@
   },
   "register": {
     "login": {
-      "title": "welcome back",
-      "google": "login with google",
-      "email": "email address",
-      "password": "password",
-      "forgot": "forgot?",
-      "loginBtn": "login",
-      "dont": "don't have an account?",
-      "create": "create account",
-      "or": "or"
+      "title": "Welcome Back",
+      "google": "Continue with Google",
+      "email": "Email",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "loginBtn": "Login",
+      "dont": "Don't have an account?",
+      "create": "Sign Up",
+      "or": "OR"
     },
     "signUp": {
-      "title": "create account",
-      "name": "full name",
-      "email": "email address",
-      "password": "password",
-      "number": "phone number (whatsApp)",
+      "title": "Create Account",
+      "name": "Full Name",
+      "email": "Email",
+      "password": "Password",
+      "bio": "Bio",
+      "jobTitle": "Job Title",
+      "number": "Phone Number (WhatsApp)",
       "pic": "Profile Picture",
-      "bio": "bio",
-      "jobTitle": "job title",
-      "address": "address",
+      "address": "Address",
       "i-am": {
-        "iam": "i am a",
-        "choose": "choose your identity",
-        "patient": "patient/visitor",
-        "doctor": "doctor"
+        "iam": "I am",
+        "choose": "Choose your role",
+        "patient": "Patient / Visitor",
+        "doctor": "Doctor"
       },
-      "loginBtn": "create account",
-      "already": "already have an account?",
-      "login": "login"
+      "loginBtn": "Sign Up",
+      "already": "Already have an account?",
+      "login": "Login"
     },
-    "alert": "please fill the inputs"
+    "alert": "Please fill in all required fields"
   },
   "profile": {
-    "about": "about",
-    "certificates": "certificates",
-    "achievements": "activities and achievements",
-    "posts": "posts",
-    "feedbacks": "feedbacks",
-    "view": "view your dashboards",
-    "accountDashboard": "account dashboard",
-    "clinicDashboard": "account management",
-    "noPosts": "no posts yet",
-    "noAchievements": "no achievements yet",
-    "noFeedbacks": "no feedbacks yet",
-    "noCerticates": "no Certificates yet",
-    "alert": "login or sign up to see doctor's posts"
+    "about": "About Me",
+    "certificates": "Certificates",
+    "achievements": "Activities & Achievements",
+    "posts": "Posts",
+    "feedbacks": "Feedbacks",
+    "view": "View your dashboards",
+    "accountDashboard": "Account Dashboard",
+    "clinicDashboard": "Clinic Management Dashboard",
+    "noPosts": "No posts yet",
+    "noAchievements": "No achievements yet",
+    "noFeedbacks": "No feedbacks yet",
+    "noCerticates": "No certificates yet",
+    "alert": "Please sign in or create an account to view doctors' posts"
   },
   "dashboard": {
     "qrTitle": "QR Code",
-    "qrSubtitle": "Scan the code to visit the doctor's profile on Venera",
-    "allPosts": "all posts",
-    "allLikes": "all likes",
-    "allComments": "all comments",
-    "posts": "your posts",
-    "like&comment": "likes and comments",
+    "qrSubtitle": "Scan to visit the doctor's profile on Venera",
+    "allPosts": "Total Posts",
+    "allLikes": "Total Likes",
+    "allComments": "Total Comments",
+    "posts": "Your Posts",
+    "like&comment": "Likes & Comments",
     "add": {
-      "title": "add post",
-      "name": "post name (important)",
+      "title": "Add Post",
+      "name": "Post Title (Required)",
       "type": {
-        "title": "post type",
-        "choose": "choose post type",
-        "case": "case/post",
-        "achivement": "achievement",
-        "certificate": "certificate"
+        "title": "Post Type",
+        "choose": "Choose post type",
+        "case": "Case or Post",
+        "achivement": "Achievement",
+        "certificate": "Certificate"
       },
-      "desc": "case description (optional)",
-      "image": "case image (important for cases)",
-      "add": "add new post"
+      "desc": "Case Description (Optional)",
+      "image": "Case Images (Important for cases)",
+      "uploadingProgress": "Uploading images ({{done}} / {{total}})",
+      "uploadedCount": "{{count}} images uploaded",
+      "uploadFailedCount": "{{count}} images failed to upload",
+      "retryUpload": "Retry",
+      "add": "Add New Post"
     },
     "settings": {
-      "update": "update profile",
-      "current": "current plan",
-      "upgrade": "upgrade plan",
-      "logout": "logout",
-      "change": "change language"
+      "update": "Update Profile",
+      "current": "Current Plan",
+      "upgrade": "Upgrade Plan",
+      "logout": "Logout",
+      "change": "Change Language"
     },
-    "alert": "your post must have a name or a specific type at least",
-    "addAlert": "post added successfully",
-    "delAlert": "post deleted successfully"
+    "alert": "Your post must have a title and a selected type at least",
+    "addAlert": "Post added successfully",
+    "delAlert": "Post deleted successfully"
   },
   "checkout": {
     "titles": {
-      "plans": "plans",
-      "subs": "subscriptions",
-      "methods": "payment methods"
+      "plans": "Plans",
+      "subs": "Subscriptions",
+      "methods": "Payment Methods"
     },
     "proSubs": {
-      "firstOption": "one month / 250 EGP",
-      "secondOption": "three months / 500 EGP",
-      "thirdOption": "six months / 1000 EGP",
-      "fourthOption": "one year / 2250 EGP"
+      "firstOption": "1 Month / 250 EGP",
+      "secondOption": "3 Months / 500 EGP",
+      "thirdOption": "6 Months / 1000 EGP",
+      "fourthOption": "1 Year / 2250 EGP"
     },
     "proOffers": {
-      "firstOffer": "one month free !!",
-      "secondOffer": "two months free !!",
-      "thirdOffer": "four months free !!"
+      "firstOffer": "1 Month Free!!",
+      "secondOffer": "2 Months Free!!",
+      "four-offer": "4 Months Free!!"
     }
   },
   "updateProfile": {
     "bio": "Bio",
-    "title": "Title",
+    "title": "Job Title",
     "name": "Name",
-    "image": "Profile Image"
+    "image": "Profile Picture"
   },
   "banners": {
-    "freeExperince": "Enjoy your experience as a Venera Pro user free"
+    "freeExperince": "Enjoy your Venera Pro experience for free!"
   },
   "feedback": {
     "title": "Add Feedback",
-    "placeholder": "Type your feedback here...",
+    "placeholder": "Write your feedback here...",
     "submit": "Submit Feedback"
   },
   "comments": {
-    "all_comments": "all comments",
+    "all_comments": "All Comments",
     "loading": "Loading comments...",
-    "no_comments": "no comments yet"
+    "no_comments": "No comments yet"
   },
   "clinics": {
     "update_clinic": {
-      "update_title": "Update Clinic Profile",
+      "update_title": "Update Clinic Details",
       "change_image": "Change Clinic Image",
       "clinic_name_label": "Clinic Name",
       "save_changes": "Save Changes",
       "saving": "Saving...",
-      "update_success": "Clinic updated successfully!"
+      "update_success": "Clinic details updated successfully!"
     },
     "clinic_dashboard": {
       "doctors_title": "Clinic Doctors",
@@ -262,7 +265,7 @@
       "posts_count": "posts added",
       "no_doctors": "No doctors assigned to this clinic yet",
       "posts_title": "Clinic Posts",
-      "no_posts": "No clinic posts found.",
+      "no_posts": "No posts found for this clinic.",
       "total_likes": "Total Likes",
       "total_comments": "Total Comments",
       "delete_success": "Post deleted successfully",
@@ -273,24 +276,24 @@
       }
     },
     "add_clinic": {
-      "title": "Add New Clinic / Medical Group",
+      "title": "Add New Clinic / Medical Center",
       "name_label": "Clinic Name",
-      "name_placeholder": "e.g. The Sun Dental Clinic...",
+      "name_placeholder": "e.g. Al-Shams Dental Clinic...",
       "address_label": "Clinic Address",
-      "address_placeholder": "e.g. 23 Tahrir St, Alexandria...",
+      "address_placeholder": "e.g. 23 El-Tahrir St, Alexandria...",
       "phone_label": "Clinic Phone",
       "phone_placeholder": "e.g. 01250000000",
       "logo_label": "Clinic Logo",
       "logo_upload": "Click to upload clinic logo",
       "submit": "Create Clinic",
-      "submitting": "Creating Clinic..."
+      "submitting": "Creating clinic..."
     },
     "clinic_add_post": {
       "title": "Add Clinic Case",
-      "case_title": "Case Title / Name",
+      "case_title": "Case Title",
       "case_placeholder": "e.g. Anterior Veneers Case",
       "desc": "Description",
-      "desc_placeholder": "Write details about the case...",
+      "desc_placeholder": "Write case details here...",
       "image": "Case Images",
       "uploading": "... Uploading",
       "add_btn": "Add Post",
@@ -299,7 +302,7 @@
     },
     "clinic_doctors": {
       "title": "Our Doctors",
-      "no_doctors": "No doctors found",
+      "no_doctors": "No doctors registered",
       "add_doctor": "Add Doctor",
       "select_doctor": "Select a doctor to add:",
       "loading": "Loading doctors...",
@@ -316,9 +319,9 @@
     },
     "clinic_post": {
       "by": "By",
-      "official_doctor": "Official Doctor",
-      "see_more": "See More",
-      "see_less": "See Less",
+      "official_doctor": "Lead Doctor",
+      "see_more": "See more",
+      "see_less": "See less",
       "view_dashboard": "View Clinic Dashboard"
     },
     "clinic_posts": {
@@ -326,7 +329,7 @@
     },
     "clinic_qr": {
       "title": "Clinic QR Code",
-      "subtitle": "Scan this QR code to visit the official clinic page"
+      "subtitle": "Scan to visit the official clinic page"
     },
     "clinic_head": {
       "dashboard_btn": "Clinic Dashboard",
@@ -339,34 +342,34 @@
     "plans_billing": "Plans & Billing",
     "my_clinics": "My Clinics",
     "add_clinic": "Add Clinic",
-    "view_dashboard": "View Clinic",
-    "no_clinics": "No clinics assigned yet.",
+    "view_dashboard": "View Clinic Account",
+    "no_clinics": "No clinics added yet.",
     "switch_to_english": "Switch to English (En)",
     "switch_to_arabic": "Switch to Arabic (Ar)",
     "dark_mode": "Dark Mode",
     "light_mode": "Light Mode"
   },
   "upcoming_updates": {
-    "section_title": "What's Coming Next?",
-    "section_subtitle": "We're constantly evolving to build an all-in-one ecosystem for dental professionals and clinics.",
+    "section_title": "What's Next?",
+    "section_subtitle": "We're not stopping here—we're building an integrated ecosystem for dentists and clinics in one place.",
     "features": {
       "f1": {
-        "title": "Smart Clinic Bookings",
-        "desc": "Manage patient appointments, schedules, and clinic workflows seamlessly."
+        "title": "Smart Clinic Booking",
+        "desc": "Manage patient appointments, bookings, and clinic schedules effortlessly."
       },
       "f2": {
-        "title": "Smart Patient Records",
-        "desc": "Secure cloud archiving for X-rays, clinical cases, and customized treatment plans."
+        "title": "Smart Case Medical File",
+        "desc": "Archive X-rays, case photos, and treatment plans in one secure, encrypted place."
       },
       "f3": {
         "title": "Dental Store",
-        "desc": "Order all your dental instruments, materials, and clinic supplies with just a click."
+        "desc": "Order all your clinic materials and equipment with one click at the best prices."
       }
     }
   },
   "search": {
-    "placeholder": "Search for doctor, clinic, or user...",
-    "close_search": "Close Search",
+    "placeholder": "Search for a doctor, clinic, or user...",
+    "close_search": "Close search",
     "doctors_section": "Doctors",
     "clinics_section": "Clinics & Centers",
     "users_section": "Other Users",
@@ -386,9 +389,9 @@
   },
   "addAppointment": {
     "title": "Add New Appointment",
-    "address": "Appointment Address",
-    "addressPlaceholder": "e.g. Smouha - Fawzy Moaz St.",
-    "status": "Status",
+    "address": "Appointment Address / Location",
+    "addressPlaceholder": "e.g. Smouha - Fawzy Moaz St",
+    "status": "Appointment Status",
     "statusAvailable": "Available",
     "statusBooked": "Booked",
     "statusCompleted": "Completed",
@@ -396,26 +399,26 @@
     "statusNoShow": "No Show",
     "date": "Date",
     "time": "Time",
-    "hasOffer": "Has offer?",
-    "price": "Consultation Price",
+    "hasOffer": "Has an offer?",
+    "price": "Consultation Fee",
     "oldPrice": "Old Price",
     "newPrice": "New Price (After Offer)",
-    "discount": "Offer Discount",
-    "dateTimeRequired": "Please select both date and time.",
-    "success": "Appointment prepared successfully.",
+    "discount": "Discount",
+    "dateTimeRequired": "Please select date and time.",
+    "success": "Appointment is ready.",
     "submit": "Add Appointment"
   },
   "allAppointments": {
     "all": "All",
     "empty": "No appointments to display right now.",
-    "examFee": "Examination Fee",
+    "examFee": "Consultation Fee",
     "platformFee": "Platform Fee",
-    "diseaseType": "Disease / Diagnosis",
+    "diseaseType": "Condition / Diagnosis",
     "status": "Booking Status"
   },
-"pushPopup": {
+  "pushPopup": {
     "title": "Enable Mobile Notifications",
-    "description": "Get instant alerts for patient bookings and follow-ups right on your phone.",
+    "description": "Receive follower and patient booking alerts directly on your phone screen.",
     "later": "Later",
     "enable": "Enable"
   },
@@ -424,42 +427,39 @@
     "following": "Following",
     "follow": "Follow",
     "followingBtn": "Following",
-    "searchPlaceholder": "Search by doctor name...",
+    "searchPlaceholder": "Search doctor name...",
     "noFollowers": "No followers yet",
     "noFollowing": "Not following anyone yet",
     "defaultDoctor": "Doctor",
     "close": "Close"
   },
   "saved": {
-  "title": "Saved Cases",
-  "save": "Save",
-  "saved": "Saved",
-  "remove": "Remove from saved",
-  "empty": "No saved cases yet."
-  } ,
-
+    "title": "Saved Cases",
+    "save": "Save",
+    "saved": "Saved",
+    "remove": "Remove from saved",
+    "empty": "No saved cases yet."
+  },
   "library": {
-  "title": "Library",
-  "empty": "Your library is empty. Save any case or post to find it here.",
-  "loginRequired": "Sign in to view your library."
-} ,
-
-"notifications": {
+    "title": "Library",
+    "empty": "Your library is empty. Save any case or post to find it here.",
+    "loginRequired": "Sign in first to view your library."
+  },
+  "notifications": {
     "title": "Notifications",
-    "subtitle_unread": "{{count}} unread notifications",
+    "subtitle_unread": "You have {{count}} unread notifications",
     "subtitle_all_read": "All notifications are read",
-    "subtitle_guest": "Sign in to view your notifications",
+    "subtitle_guest": "Sign in to track your notifications",
     "mark_all_read": "Mark all as read",
     "empty": "No notifications yet.",
-    "login_required": "Please sign in to see your notifications.",
+    "login_required": "Please sign in first to view your notifications.",
     "login_cta": "Sign in",
     "unread_badge_aria": "Unread",
     "time": {
-      "now": "Just now",
+      "now": "Now",
       "minutes": "{{count}}m ago",
       "hours": "{{count}}h ago",
       "days": "{{count}}d ago"
     }
   }
-  
 }
